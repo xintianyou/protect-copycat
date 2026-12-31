@@ -320,3 +320,15 @@ test('M5-01 endless panel and adviser row stay centred with asymmetric insets', 
         assert.ok(Math.abs(above - below) < 5, JSON.stringify({ above, below }));
     }
 });
+
+test('RANK-01 endless receipt stops timing at the last defended wave', () => {
+    const b = new Battle(rules, 0, 0, Math.random, true);
+    const p = initialProgress(rules.campaign);
+    b.elapsed = 51.125;
+    b.finishWave();
+    b.elapsed += 15;
+    b.mode = 'loss';
+    settleBattle(p, b, true);
+    assert.equal(p.pending[0].waves, 1);
+    assert.equal(p.pending[0].durationMs, 51125);
+});

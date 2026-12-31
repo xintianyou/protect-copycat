@@ -30,6 +30,7 @@ export interface Receipt {
     level: string;
     cleared: number;
     waves?: number;
+    durationMs?: number;
     amount: number;
     balance: number;
     result: string;
@@ -41,6 +42,7 @@ export function validReceipt(r: Receipt) {
         /^[a-z0-9-]{12,80}$/.test(r.id) &&
         typeof r.level === 'string' &&
         /^[a-z0-9-]{1,80}$/.test(r.level) &&
+        (r.durationMs === undefined || (Number.isSafeInteger(r.durationMs) && r.durationMs > 0)) &&
         (r.waves === undefined ||
             (r.level === 'endless' &&
                 r.result === 'loss' &&
@@ -98,15 +100,22 @@ export function request(base: string, row?: Receipt, timeout = 5000, token = '')
 }
 
 type PublicProfile = { id: number; nickname: string; avatar: string; confirmed: number };
-type Standing = { place: number; nickname: string; avatar: string; score: number; mine: number };
+type Standing = {
+    durationMs?: number | null;
+    place: number;
+    nickname: string;
+    avatar: string;
+    score: number;
+    mine: number;
+};
 export type Rankings = { top: Standing[]; self: Standing | null };
-export function requestRank(a: Account, endless: boolean) {
+export function requestRank(a: Account, endless: boolean, weekly: boolean) {
     return new Promise<Rankings>((resolve, reject) =>
         wx!.request({
             url: endpoints[environment] + '/v1/rank',
             method: 'POST',
             header: { Authorization: 'Bearer ' + a.token },
-            data: endless ? { mode: 'endless' } : {},
+            data: { ...(endless ? { mode: 'endless' } : {}), ...(weekly ? { weekly: true } : {}) },
             timeout: 8000,
             success: (r: any) =>
                 r.statusCode === 200 && Array.isArray(r.data?.top) ? resolve(r.data) : reject(r.statusCode),

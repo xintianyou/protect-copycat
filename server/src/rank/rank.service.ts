@@ -3,7 +3,14 @@ import { DatabaseService } from '../database/database.module';
 import { campaign } from '../campaign';
 import type { RowDataPacket } from 'mysql2/promise';
 import { nicknameAt, nicknameCount } from '../profile/nickname';
-type Standing = { place: number; nickname: string; avatar: string; score: number; mine: number };
+type Standing = {
+    durationMs?: number | null;
+    place: number;
+    nickname: string;
+    avatar: string;
+    score: number;
+    mine: number;
+};
 // Stable nickname index, campaign wins and endless waves. Never insert these rows.
 const fillers: number[][] = [
     [238076, 7, 19],
@@ -40,7 +47,14 @@ function standings(rows: Standing[], endless: boolean) {
         });
     }
     top.sort((a, b) => b.score - a.score || a.place - b.place);
-    top.forEach((row, i) => (row.place = i + 1));
+    // Real rows already arrive in time order. Fillers follow real ties.
+    top.forEach((row, i) => {
+        const prev = top[i - 1];
+        row.place =
+            i > 0 && row.place <= rows.length && prev.score === row.score && prev.durationMs === row.durationMs
+                ? prev.place
+                : i + 1;
+    });
     return { top, self: top.find((row) => row.mine) ?? null };
 }
 
@@ -50,33 +64,41 @@ export class RankService {
     async leaderboard(player: string, input: Record<string, unknown>) {
         const db = this.database.pool;
         const endless = input?.mode === 'endless';
-        if (!input || Object.keys(input).length !== (endless ? 1 : 0)) throw new BadRequestException();
+        const weekly = input?.weekly === true;
+        if (!input || Object.keys(input).length !== Number(endless) + Number(weekly))
+            throw new BadRequestException();
+        // Monday 00:00 UTC+8, independent of the database session time zone.
+        const period = weekly
+            ? 'AND FLOOR((UNIX_TIMESTAMP(r.created_at)+28800-345600)/604800)=FLOOR((UNIX_TIMESTAMP()+28800-345600)/604800)'
+            : '';
+        const duration = "CAST(JSON_UNQUOTE(JSON_EXTRACT(r.body,'$.durationMs')) AS UNSIGNED)";
         const scores = endless
             ? `
-            SELECT player,score,created_at AS reached FROM (
-                SELECT player, waves AS score, created_at,
-                    ROW_NUMBER() OVER(PARTITION BY player ORDER BY waves DESC,created_at) AS best
+            SELECT player,score,durationMs FROM (
+                SELECT player, waves AS score, ${duration} AS durationMs,
+                    ROW_NUMBER() OVER(PARTITION BY player ORDER BY waves DESC,${duration} IS NULL,${duration}) AS best
                 FROM player_receipts r
                 JOIN JSON_TABLE(r.body,'$' COLUMNS(waves INT PATH '$.waves')) w ON w.waves > 0
                 WHERE JSON_UNQUOTE(JSON_EXTRACT(body,'$.level'))='endless'
-                  AND JSON_UNQUOTE(JSON_EXTRACT(body,'$.result'))='loss'
+                  AND JSON_UNQUOTE(JSON_EXTRACT(body,'$.result'))='loss' ${period}
             ) runs WHERE best=1`
             : `
-            SELECT player, COUNT(*) AS score, MAX(first_win) AS reached FROM (
-                SELECT r.player,c.stage,MIN(r.created_at) AS first_win
+            SELECT player, COUNT(*) AS score, IF(COUNT(ms)=COUNT(*),CAST(SUM(ms) AS UNSIGNED),NULL) AS durationMs FROM (
+                SELECT r.player,c.stage,MIN(${duration}) AS ms
                 FROM player_receipts r
                 JOIN JSON_TABLE(?, '$[*]' COLUMNS(stage FOR ORDINALITY, lvl VARCHAR(80) PATH '$')) c
                   ON BINARY JSON_UNQUOTE(JSON_EXTRACT(r.body,'$.level')) = BINARY c.lvl
                 WHERE JSON_UNQUOTE(JSON_EXTRACT(r.body,'$.result')) = 'win'
-                  AND JSON_EXTRACT(r.body,'$.cleared') BETWEEN c.stage AND ?
+                  AND JSON_EXTRACT(r.body,'$.cleared') BETWEEN c.stage AND ? ${period}
                 GROUP BY r.player,c.stage
             ) wins GROUP BY player`;
         const [rows] = await db.execute<(RowDataPacket & Standing)[]>(
             `WITH scores AS (${scores}), ordered AS (
-        SELECT ROW_NUMBER() OVER (ORDER BY score DESC,reached,p.id) AS place,
+        SELECT RANK() OVER (ORDER BY score DESC,durationMs IS NULL,durationMs) AS place,
+            p.id, durationMs,
             nickname, avatar, score, p.player = ? AS mine
         FROM scores JOIN player_profiles p USING(player) WHERE p.confirmed = 1
-    ) SELECT place,nickname,avatar,score,mine FROM ordered WHERE place <= 100 OR mine = 1 ORDER BY place`,
+    ) SELECT place,nickname,avatar,score,mine,durationMs FROM ordered WHERE place <= 100 OR mine = 1 ORDER BY place,id`,
             endless ? [player] : [JSON.stringify(campaign), campaign.length, player],
         );
         return standings(rows, endless);

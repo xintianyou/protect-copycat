@@ -300,17 +300,23 @@ export class Entry extends Component {
     }
     private rankRequest = 0;
     rank?: Rankings | 'loading' | 'failed';
+    rankWeekly = false;
     rankEndless = false;
     rankOffset = 0;
-    async refreshRank(endless = this.rankEndless) {
+    async refreshRank(endless = this.rankEndless, weekly = this.rankWeekly) {
         const account = this.network.account;
-        if (!account || (this.rank === 'loading' && endless === this.rankEndless)) return;
+        if (
+            !account ||
+            (this.rank === 'loading' && endless === this.rankEndless && weekly === this.rankWeekly)
+        )
+            return;
+        this.rankWeekly = weekly;
         this.rankEndless = endless;
         this.rankOffset = 0;
         const request = ++this.rankRequest;
         this.rank = 'loading';
         try {
-            const result = await requestRank(account, endless);
+            const result = await requestRank(account, endless, weekly);
             if (this.network.account === account && this.rank && request === this.rankRequest)
                 this.rank = result;
         } catch (status) {

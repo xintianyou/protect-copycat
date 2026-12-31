@@ -39,7 +39,10 @@ test('RANK-01 offline and refresh from home', async (t) => {
     app.hits.find((h) => h.swipe).swipe(900);
     assert.equal(app.rankOffset, 4);
     assert.match(labels(), /梁山踏浪客18 3 关.*梁山追风侠57 3 关.*我的排名/);
+    await click(360, 136);
+    assert.match(labels(), /本周不同胜关数.*周一零点/);
     await click(455, 205);
+    assert.match(labels(), /本周最高守住波数/);
     assert.equal(app.rankOffset, 0);
     assert.match(labels(), /景阳冈镇山虎69 48 波.*我的排名  第 12 名   3 波/);
     await click(477, 1044);
@@ -110,8 +113,35 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 10));
         await post('settlements', { ...run, id: 'endless-test-002', waves: 15 }, a);
         await post('settlements', { ...run, id: 'endless-test-003', waves: 5 }, a);
-        assert.equal((await board()).self.place, 9);
+        assert.equal((await board()).self.place, 8);
         assert.equal((await board()).self.score, 15);
+        for (const durationMs of [0, -1, 2.5, '500'])
+            await post('settlements', { ...row, durationMs }, a, 400);
+        const timed = { ...run, id: 'timed-run-001', waves: 15, durationMs: 50000 };
+        await post('settlements', timed, b);
+        await post('settlements', { ...timed, durationMs: 49000 }, a);
+        assert.equal((await board()).self.place, 8);
+        assert.equal((await post('rank', { mode: 'endless' }, b)).self.place, 9);
+        await post('settlements', { ...timed, id: 'timed-run-002', durationMs: 49000 }, b);
+        assert.equal((await post('rank', { mode: 'endless' }, b)).self.place, 8);
+        await db.query(
+            "UPDATE player_receipts SET created_at=NOW()-INTERVAL 8 DAY WHERE id LIKE 'rank-test-%'",
+        );
+        const week = () => post('rank', { weekly: true }, a);
+        assert.equal((await week()).self, null);
+        for (const [id, durationMs] of [
+            ['timed-win-001', 60000],
+            ['timed-win-002', 50000],
+        ])
+            await post('settlements', { ...row, id, durationMs }, a);
+        await post(
+            'settlements',
+            { ...row, id: 'timed-win-003', level: 'birthday-gifts', cleared: 2, durationMs: 40000 },
+            a,
+        );
+        assert.equal((await week()).self.durationMs, 90000);
+        assert.equal((await week()).self.score, 2);
+        assert.equal((await post('rank', {}, b)).self.score, 2);
         for (let i = 10; i < 110; i++) {
             const user = await post('login', { code: 'rank-' + i });
             await post('profile', { confirm: user.profile.nickname, avatar: 'lu' }, user);
@@ -120,14 +150,21 @@ test(
         const full = await board();
         assert.equal(full.top.length, 100);
         assert.equal(full.top[99].score, 20);
-        assert.equal(full.self.place, 102);
+        assert.equal(full.self.place, 101);
         assert.equal(top.length, 12);
-        assert.equal(self.place, 12);
+        assert.equal(self.place, 4);
         assert.equal(self.mine, 1);
-        assert.deepEqual(top[2], { place: 3, score: 2, avatar: 'lu', nickname: b.profile.nickname, mine: 0 });
+        assert.deepEqual(top[2], {
+            place: 3,
+            durationMs: null,
+            score: 2,
+            avatar: 'lu',
+            nickname: b.profile.nickname,
+            mine: 0,
+        });
         assert.equal(top[3].nickname, a.profile.nickname);
         assert.equal(top[3].score, 1);
-        assert.equal((await post('rank', {}, b)).top[2].mine, 1);
+        assert.equal((await post('rank', {}, b)).top[3].mine, 1);
     },
 );
 test('RANK-01 reopening ignores an older response', async (t) => {

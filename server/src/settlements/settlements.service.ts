@@ -12,8 +12,14 @@ export class SettlementsService {
     constructor(private readonly database: DatabaseService) {}
     async record(player: string, input: Record<string, unknown>) {
         const db = this.database.pool;
-        const { id, level, result, amount, cleared, balance, waves } = input || {};
+        const { id, level, result, amount, cleared, balance, waves, durationMs } = input || {};
         if (
+            (durationMs !== undefined &&
+                (typeof durationMs !== 'number' ||
+                    !Number.isSafeInteger(durationMs) ||
+                    durationMs < 1 ||
+                    durationMs > 2147483647 ||
+                    (level === 'endless' ? !waves : result !== 'win'))) ||
             (waves !== undefined &&
                 (level !== 'endless' ||
                     result !== 'loss' ||
@@ -33,7 +39,7 @@ export class SettlementsService {
         )
             throw new BadRequestException();
 
-        const row = { id, level, result, amount, cleared, balance, waves };
+        const row = { id, level, result, amount, cleared, balance, waves, durationMs };
         const body = JSON.stringify(row);
         try {
             await db.execute<ResultSetHeader>('INSERT INTO player_receipts (player,id,body) VALUES (?,?,?)', [

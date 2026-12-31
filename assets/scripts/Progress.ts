@@ -145,6 +145,9 @@ export function settleBattle(p: Progress, b: Battle, sync = !!endpoints[environm
                 '-' +
                 Math.random().toString(36).slice(2),
             level: b.level.levelId,
+            ...(b.defendedSeconds > 0 && (b.endless || b.mode === 'win')
+                ? { durationMs: Math.round(b.defendedSeconds * 1000) }
+                : {}),
             ...(b.endless ? { waves: b.wave } : {}),
             amount: p.silver - before,
             balance: p.silver,

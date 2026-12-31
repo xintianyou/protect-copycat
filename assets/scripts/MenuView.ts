@@ -1054,7 +1054,35 @@ function rankPanel(scene: Entry) {
             mode === endless ? red : teal,
         );
     }
-    p.text((endless ? '最高守住波数' : '累计不同胜关') + ' · 同分按达成先后排序', 360, 268, 21, ivory);
+    const weekly = scene.rankWeekly;
+    plaque(
+        'card',
+        scene,
+        360,
+        136,
+        210,
+        54,
+        weekly ? '本周榜 ⇄ 总榜' : '历史总榜 ⇄ 周榜',
+        () => void scene.refreshRank(endless, !weekly),
+    );
+    p.text(
+        (weekly ? '本周' : '历史') +
+            (endless ? '最高守住波数' : '不同胜关数 · 各关最快合计') +
+            ' · 同分用时短优先，同速并列',
+        360,
+        266,
+        18,
+        ivory,
+    );
+    p.text(
+        weekly ? '北京时间周一零点重置 · 按上传时间统计' : '重打可刷新用时 · 未计时排在同分计时者之后',
+        360,
+        992,
+        18,
+        ivory,
+    );
+    const time = (ms?: number | null) =>
+        ms == null ? '未计时' : Math.floor(ms / 60000) + '分' + ((ms % 60000) / 1000).toFixed(3) + '秒';
     if (typeof rank === 'object') {
         const { top: rows, self } = rank;
         const start = scene.rankOffset,
@@ -1069,7 +1097,8 @@ function rankPanel(scene: Entry) {
             const h = scene.c.heroes.find((h) => h.heroId === r.avatar);
             if (h) p.art(h.portrait, 193, y, 61, 54);
             p.text(r.nickname, 363, y, 24, ivory);
-            p.text(r.score + unit, 553, y, 22, gold);
+            p.text(r.score + unit, 553, y - 12, 22, gold);
+            p.text(time(r.durationMs), 553, y + 13, 17, ivory);
         });
         scene.hits.push({
             x: 360,
@@ -1098,7 +1127,9 @@ function rankPanel(scene: Entry) {
             ivory,
         );
         p.text(
-            self ? '我的排名  第 ' + self.place + ' 名   ' + self.score + unit : '我尚未上榜',
+            self
+                ? '我的排名  第 ' + self.place + ' 名   ' + self.score + unit + '   ' + time(self.durationMs)
+                : '我尚未上榜',
             360,
             945,
             27,

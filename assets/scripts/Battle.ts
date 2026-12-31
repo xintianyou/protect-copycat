@@ -395,6 +395,7 @@ export class Battle {
     reinforceGuide: 'pending' | 'showing' | 'done' = 'pending';
     wave = 0;
     elapsed = 0;
+    defendedSeconds = 0;
     time = 0;
     countdown = 0;
     cursor = 0;
@@ -693,6 +694,7 @@ export class Battle {
         return true;
     }
     private finishWave() {
+        this.defendedSeconds = this.elapsed;
         if (!this.endless && this.wave === this.level.waves.length - 1) {
             this.mode = this.bossDead ? 'win' : 'loss';
         } else if (this.c.choiceAfter.includes(this.wave + 1)) {
