@@ -43,17 +43,18 @@ function standings(rows: Standing[], endless: boolean) {
             nickname,
             avatar: avatars[i % avatars.length],
             score: endless ? waves : wins,
+            durationMs: endless ? waves * (12000 + (seed % 7000)) : wins * (85000 + (seed % 45000)),
             mine: 0,
         });
     }
-    top.sort((a, b) => b.score - a.score || a.place - b.place);
-    // Real rows already arrive in time order. Fillers follow real ties.
+    top.sort(
+        (a, b) =>
+            b.score - a.score || (a.durationMs ?? Infinity) - (b.durationMs ?? Infinity) || a.place - b.place,
+    );
     top.forEach((row, i) => {
         const prev = top[i - 1];
         row.place =
-            i > 0 && row.place <= rows.length && prev.score === row.score && prev.durationMs === row.durationMs
-                ? prev.place
-                : i + 1;
+            i > 0 && prev.score === row.score && prev.durationMs === row.durationMs ? prev.place : i + 1;
     });
     return { top, self: top.find((row) => row.mine) ?? null };
 }

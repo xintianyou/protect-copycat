@@ -1065,22 +1065,6 @@ function rankPanel(scene: Entry) {
         weekly ? '本周榜 ⇄ 总榜' : '历史总榜 ⇄ 周榜',
         () => void scene.refreshRank(endless, !weekly),
     );
-    p.text(
-        (weekly ? '本周' : '历史') +
-            (endless ? '最高守住波数' : '不同胜关数 · 各关最快合计') +
-            ' · 同分用时短优先，同速并列',
-        360,
-        266,
-        18,
-        ivory,
-    );
-    p.text(
-        weekly ? '北京时间周一零点重置 · 按上传时间统计' : '重打可刷新用时 · 未计时排在同分计时者之后',
-        360,
-        992,
-        18,
-        ivory,
-    );
     const time = (ms?: number | null) =>
         ms == null ? '未计时' : Math.floor(ms / 60000) + '分' + ((ms % 60000) / 1000).toFixed(3) + '秒';
     if (typeof rank === 'object') {
@@ -1114,18 +1098,6 @@ function rankPanel(scene: Entry) {
                 }
             },
         });
-        p.text(
-            '全服前 100 名 · 上下滑动  ' +
-                (start + 1) +
-                '–' +
-                Math.min(start + visible, rows.length) +
-                ' / ' +
-                rows.length,
-            360,
-            876,
-            20,
-            ivory,
-        );
         p.text(
             self
                 ? '我的排名  第 ' + self.place + ' 名   ' + self.score + unit + '   ' + time(self.durationMs)

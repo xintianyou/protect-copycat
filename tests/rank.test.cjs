@@ -9,7 +9,7 @@ test('RANK-01 offline and refresh from home', async (t) => {
     const profile = { id: 100005, nickname: '梁山踏浪客18', avatar: 'lu', confirmed: 1 };
     app.network.account = { profile };
     let offline = true;
-    const self = { ...profile, score: 3, place: 1, mine: 1 };
+    const self = { ...profile, score: 3, durationMs: 180123, place: 1, mine: 1 };
     global.wx = {
         async request({ url, data, success, fail }) {
             if (url.endsWith('/rank') && offline) return fail();
@@ -35,14 +35,15 @@ test('RANK-01 offline and refresh from home', async (t) => {
     offline = false;
     await click(235, 1044);
     assert.match(labels(), /景阳冈镇山虎69 24 关.*我的排名  第 10 名   3 关/);
-    assert.doesNotMatch(labels(), /模拟/);
+    assert.doesNotMatch(labels(), /模拟|未计时|不同胜关数|上下滑动|重打可刷新/);
     app.hits.find((h) => h.swipe).swipe(900);
     assert.equal(app.rankOffset, 4);
     assert.match(labels(), /梁山踏浪客18 3 关.*梁山追风侠57 3 关.*我的排名/);
     await click(360, 136);
-    assert.match(labels(), /本周不同胜关数.*周一零点/);
+    assert.equal(app.rankWeekly, true);
+    assert.doesNotMatch(labels(), /不同胜关数|周一零点|上下滑动/);
     await click(455, 205);
-    assert.match(labels(), /本周最高守住波数/);
+    assert.doesNotMatch(labels(), /最高守住波数|周一零点|未计时/);
     assert.equal(app.rankOffset, 0);
     assert.match(labels(), /景阳冈镇山虎69 48 波.*我的排名  第 12 名   3 波/);
     await click(477, 1044);
@@ -212,4 +213,18 @@ test('RANK-01 mixed standings avoid nickname collisions and preserve full boards
     app.hits.find((h) => h.swipe).swipe(10000);
     assert.match(labels(), /玩家99 1 关.*我的排名  第 101 名/);
     assert.doesNotMatch(labels(), /逐月鹰|模拟/);
+});
+
+test('RANK-01 stable timed fillers share ranks and leave legacy records untimed', async () => {
+    for (const mode of ['campaign', 'endless']) {
+        const board = (rows) => rankService(rows).leaderboard('user', mode === 'endless' ? { mode } : {});
+        const { top } = await board([]);
+        assert.ok(top.every((r) => Number.isSafeInteger(r.durationMs) && r.durationMs > 0));
+        assert.deepEqual((await board([])).top, top);
+        const real = { ...top[0], nickname: '我', mine: 1 };
+        assert.equal((await board([real])).top[1].place, 1);
+        const legacy = await board([{ ...real, durationMs: null }]);
+        assert.equal(legacy.self.place, 2);
+        assert.equal(legacy.self.durationMs, null);
+    }
 });
