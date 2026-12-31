@@ -58,10 +58,11 @@ encode('lakeWind', wind)
 encode('skill', list(impact(.09, 430, 450, .7)) + list(chime([880, 1320], 2750)))
 
 # Rotate the loop so its file boundary lies within a continuous phrase.
-for scene, length in [('home', 16), ('battle', 16), ('boss', 16)]:
-    wav, = (Path('docs/audio/01') / scene).glob('*.wav')
+for scene in ('home', 'long/battle', 'long/boss'):
+    folder = Path('docs/audio/01') / scene
+    wav, = folder.glob('*.wav')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav),
         '-filter_complex', f'[0:a]asplit[a][b];[a]atrim=start=2,asetpts=PTS-STARTPTS[c];'
-        f'[b]atrim=end=2[d];[c][d]acrossfade=d={18-length}:c1=qsin:c2=qsin,'
+        '[b]atrim=end=2[d];[c][d]acrossfade=d=2:c1=qsin:c2=qsin,'
         'loudnorm=I=-17:TP=-3:LRA=8', '-ac','1','-ar','22050','-b:a','48k',
-        f'assets/resources/music{scene.title()}.mp3'], check=True)
+        f'assets/resources/music{folder.name.title()}.mp3'], check=True)

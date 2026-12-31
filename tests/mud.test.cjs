@@ -91,3 +91,44 @@ test('MAP-05 preparation and combat show the configured penalty only on the affe
         }
     }
 });
+test('MAP-05 mud badges follow actual movement at all battle speeds and clear on exit', () => {
+    const { app, labels } = scene({ guided: true, cleared: 2 });
+    app.stage = 2;
+    for (const speed of [1, 2, 3]) {
+        app.newGame(1);
+        const b = app.b;
+        b.mode = 'fight';
+        b.plan = [];
+        app.flow.speed = speed;
+        const soldier = enemy(b.road, a - 1);
+        b.mobs = [soldier];
+        const step = (rules.enemies[0].speed * speed) / 30;
+        app.flow.tick(1 / 30);
+        near(soldier.s, a + (step - 1) * 0.75);
+        assert.ok(app.p.labels.includes('慢'));
+        assert.match(labels(), /泥地减速 25%.*1 名敌军受影响/);
+        const y = soldier.y;
+        app.flow.tick(1 / 30);
+        near(soldier.y - y, step * 0.75);
+        soldier.s = z - 1;
+        app.flow.tick(1 / 30);
+        near(soldier.s, z + step - 1 / 0.75);
+        assert.ok(!app.p.labels.includes('慢'));
+        assert.doesNotMatch(labels(), /名敌军受影响/);
+    }
+});
+test('MAP-05 crowded enemies share a badge but count individually, excluding skill-only slows', () => {
+    const { app, labels } = scene({ guided: true, cleared: 2 });
+    app.stage = 2;
+    app.newGame(1);
+    const b = app.b;
+    b.mode = 'fight';
+    b.mobs = [
+        enemy(b.road, a, 0, 100, 1),
+        enemy(b.road, a + 20, 0, 100, 2),
+        { ...enemy(b.road, z, 0, 100, 3), left: 1, slow: 0.4 },
+    ];
+    app.render();
+    assert.equal(app.p.labels.filter((label) => label === '慢').length, 1);
+    assert.match(labels(), /泥地减速 25%.*2 名敌军受影响/);
+});

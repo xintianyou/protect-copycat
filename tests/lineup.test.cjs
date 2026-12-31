@@ -443,7 +443,7 @@ test('JYT-05 endless draws every owned hero even with a legacy formation', () =>
     app.render();
     tap([609, 913]);
     app.render();
-    tap([360, 970]);
+    tap([360, 900]);
     const b = app.b;
     assert.ok(b.endless);
     assert.deepEqual(b.c.recruitPool, [...rules.recruitPool, incoming, qin]);

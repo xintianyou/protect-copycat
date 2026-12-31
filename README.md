@@ -1,6 +1,21 @@
 # 寨主快摇人 · 微信小游戏
 
+**微信请求地址**　[Network.ts](assets/scripts/Network.ts) 中的生产地址为 `https://protect-copycat.lfc.pub`。微信真机和开发者工具（`build/wechatgame-m5`）默认使用微信登录并访问生产数据，Web 预览保持离线。请在微信公众平台确认该域名已加入 request 合法域名。
+
 **NestJS 11 + TypeScript 服务端**　使用 Node.js 22.9+ 和 MySQL 8，在 MySQL 中先创建空库或指定已有游戏库。首次部署在仓库根目录执行 `cp -n server/.env.example server/.env`，填好数据库连接、小游戏 WX_APPID 和 WX_SECRET，也可直接注入环境变量。升级前备份已有库。
+
+**服务器用 PM2 部署**　以同一个部署用户运行，首次安装 PM2 后，每次更新代码都在仓库根目录执行 `npm run deploy`。
+
+```sh
+npm install -g pm2  # 已安装可跳过
+npm run deploy
+```
+
+[部署脚本](server/deploy.sh) 会安装服务端依赖、编译、迁移数据库，再按 [PM2 配置](server/ecosystem.config.js) 启动或重启单实例 `protect-copycat`。工作目录为 server/，入口是 dist/main.js，读取 server/.env。健康检查通过后执行 `pm2 save`，保存当前用户的整个 PM2 进程列表。若要开机自启，首次部署后执行 `pm2 startup`，按终端提示执行生成的系统命令。查看日志用 `pm2 logs protect-copycat`。
+
+首次切换前停掉占用同一端口的前台服务。更新会原地替换依赖和编译产物，重启有短暂停机。失败时脚本退出，不自动回滚。也可在 server/ 目录直接运行 `bash deploy.sh`。
+
+**本地前台启动**
 
 ```sh
 npm run server
@@ -24,27 +39,27 @@ npm run server
 
 **下一项 · [UX-03 新玩家试玩](RELEASE-TODO.md#ux-03)**　首发不接广告。上线后开通流量主并取得广告位 ID，再开展 [AD-01](RELEASE-TODO.md#ad-01)。BAL-01.1 待真人复测。
 
-**[AUDIO-01 音乐与音效](docs/audio/01/README.md)**　首页、战场、首领音乐及湖风、技能音效已接入。浏览器静音读回、密集命中和前后台恢复通过，模拟系统中断及首领切换通过。微信和 Web 各检查 212 项资源。微信真机扬声器、系统中断与恢复待验。
+**[AUDIO-01 音乐与音效](docs/audio/01/README.md)**　[普通战斗](assets/resources/musicBattle.mp3)每 96 秒循环，弹拨、竹笛和弦乐轮换。[首领战](assets/resources/musicBoss.mp3)每 32 秒循环。首领进退、切后台或系统中断后各曲从暂停处续播，短音效不重放。结算和重试清除进度。用 `python3 tools/check-audio.py` 核对循环与混音，重建 Web 后运行 `npm run check:preview -- --sound` 验证播放位置。微信真机待验。
 
-**NET-01 / AUTH-01 微信模拟器联调**　[启动说明](docs/net/01/README.md) · 原项目 `build/wechatgame-m5` 在开发者工具自动使用本地模拟账号。2026-12-31 实测 Network 依次显示 login、save、health，均 200。207 项资源检查和 25 项网络、加载及[环境测试](tests/wx-environment.test.cjs)通过。真机默认离线，生产地址和真实换码待配置。
+**NET-01 / AUTH-01 本地模拟账号**　只在微信开发者工具中启用。启动本地服务 `bash tools/wx-local.sh`，在开发者工具控制台执行 `wx.setStorageSync("liangshan.localApi", true)` 后重新编译。恢复生产环境时执行 `wx.removeStorageSync("liangshan.localApi")` 并重新编译。真机忽略该开关。
 
-**[RANK-01 全服闯关榜](docs/rank/01/README.md)**　联网后点击首页右上角独立的「排行榜」，关闭后回首页。每个不同主线胜关计 1 分，同分按编号升序。展示前八和本人名次。[10 账号联调](docs/rank/01/mysql.log)及[断网恢复复测](docs/rank/01/scene.log)通过。[全量回归](docs/rank/01/regression.log)通过 443 项，跳过 3 项，失败 0 项。远端及微信真机待验。
+**[RANK-01 全服双榜](docs/rank/02/README.md)**　闯关榜按不同胜关数，无尽榜按最高守住波数，同分按首次达成该成绩的入库时间排序。滑动查看前 100 名及固定个人名次，前三名有奖牌。真人不足 12 名时，服务端使用资料系统的昵称规则补足 12 名，统一按成绩混排，同分真人优先。补充玩家仅在内存生成，不入库。客户端直接展示接口返回的列表与本人名次。
 
 **GUIDE-01 / PROFILE-02 微信离线资料**　微信真机离线新档直进首关，暂停放弃回首页即弹「初入梁山」。已有进度直接进首页时也会补弹。未确认重启优先补弹，确认后仅本机保存，不分配联网 ID，不展示排行榜。[模拟场景与网络测试](docs/profile/02/offline.log)通过 94 项、跳过 3 项，[微信构建](docs/profile/02/offline-build.log)通过 207 项资源检查。实体设备待复测。
 
-**PROFILE-01 / PROFILE-02 资料编辑**　首页点头像打开「寨主资料」，与「初入梁山」共用横滑头像、昵称输入框、骰子和 ID 复制。已确认账号可取消，确定后统一保存。[场景测试](docs/profile/02/editor.log)通过 85 项、跳过 2 项，[隔离库联调](docs/profile/02/editor-mysql.log)通过 3 项，[微信构建](docs/profile/02/editor-build.log)通过。模拟服务登录、读档、排名均返回 200，已确认账号预览未改动原资料。真机未测。
+**PROFILE-01 / PROFILE-02 资料编辑**　首页点头像打开[「寨主资料」](docs/profile/02/design/profile-design-390.png)，与「初入梁山」共用圆形头像栏。横滑或点箭头翻页，金圈勾选当前头像。点笔形输入框改名，点骰子随机取名，登录后可点 ID 栏复制。已确认账号摇骰子或换头像后，点右上角「×」保留原资料，点「确定」才保存。[场景测试](docs/profile/02/editor.log)通过 85 项、跳过 2 项，[隔离库联调](docs/profile/02/editor-mysql.log)通过 3 项，[微信构建](docs/profile/02/editor-build.log)通过。模拟服务登录、读档、排名均返回 200，已确认账号预览未改动原资料。真机未测。
 
 **[PROFILE-02 首次身份确认](docs/profile/02/README.md)**　联网新玩家从首关回首页即弹窗，零通关未确认时同机重启优先补弹。头像栏默认显示四个半头像，两端渐隐，拖动时跟手移动。点击玩家 ID 或复制图标可复制数字并查看提示。[本轮场景测试](docs/profile/02/avatar.log)通过 85 项、跳过 2 项，[微信包检查](docs/profile/02/avatar-build.log)通过。下方预填昵称，可手输或掷骰，点「确定」保存。[场景回归](docs/profile/02/home.log)及[资料接口联调](docs/profile/02/home-mysql.log)通过。[全量回归](docs/profile/02/home-regression.log)通过 446 项，跳过 3 项，失败 0 项。微信包 207 项资源检查通过，真机待验。
 
 **[GUIDE-01 新玩家直进第一关](docs/guide/01/loading.log)**　登录读档后，新档以吴用和默认五人阵容进首关，首次召唤由玩家操作。仅保存声音或引导状态时，重启从首关开局，保留已完成的引导步骤。失守可重试或返回主页，已有任务进度、银两或通关记录时重启进入首页。18 项场景测试通过，含模拟微信登录切号和新建场景读档。微信真机、进程冷启动及远端联调待验。
 
-**[PROFILE-01 本地验收](docs/profile/01/README.md)**　[HTTP 与 MySQL 9 项通过](docs/profile/01/mysql.log)。16 路登录同一编号，重名第 2 次成功，老档保留 123 两。模拟断网刷新、免费换名、招募史进后换头像，服务重启后资料保留。默认离线，远端和微信双机待验。
+**[PROFILE-01 本地验收](docs/profile/01/README.md)**　[HTTP 与 MySQL 9 项通过](docs/profile/01/mysql.log)。16 路登录同一编号，重名第 2 次成功，老档保留 123 两。模拟断网刷新、免费换名、招募史进后换头像，服务重启后资料保留。当时默认离线，远端和微信双机待验。
 
-**[SAVE-01 本地验收](docs/save/01/README.md)**　旧档确认绑定，跨设备模拟恢复 30 关。冲突时备份本机 99 两，读取云端 200 两。[HTTP 与 MySQL 联调 7 项通过](docs/save/01/mysql.log)，16 路同版写入仅 1 次成功，单份损坏可修复。默认离线，真实双机及远端待验。
+**[SAVE-01 本地验收](docs/save/01/README.md)**　旧档确认绑定，跨设备模拟恢复 30 关。冲突时备份本机 99 两，读取云端 200 两。[HTTP 与 MySQL 联调 7 项通过](docs/save/01/mysql.log)，16 路同版写入仅 1 次成功，单份损坏可修复。当时默认离线，真实双机及远端待验。
 
-**[AUTH-01 本地验收](docs/auth/01/README.md)**　模拟微信换码，[HTTP 与 MySQL 5 项通过](docs/auth/01/mysql.log)。同账号换机重发去重，不同账号同编号独立写入。验证失败重试、会话过期及切号后原档 123 两和一条待同步记录恢复。[437 项测试和类型检查通过](docs/auth/01/regression.log)。默认离线，真实微信换码、双机和远端待验。
+**[AUTH-01 本地验收](docs/auth/01/README.md)**　模拟微信换码，[HTTP 与 MySQL 5 项通过](docs/auth/01/mysql.log)。同账号换机重发去重，不同账号同编号独立写入。验证失败重试、会话过期及切号后原档 123 两和一条待同步记录恢复。[437 项测试和类型检查通过](docs/auth/01/regression.log)。当时默认离线，真实微信换码、双机和远端待验。
 
-**[NET-01 本地验收](docs/net/01/README.md)**　后端使用 MySQL 8.4。[HTTP 联调 3 项通过](docs/net/01/mysql.log)，16 个并发请求仅写入 1 条。首关回执丢失后重发，读档仍为 1 关、100 两。模拟断网、超时、连续 503 后恢复。默认离线，远端域名、测试服和微信真机待联调。
+**[NET-01 本地验收](docs/net/01/README.md)**　后端使用 MySQL 8.4。[HTTP 联调 3 项通过](docs/net/01/mysql.log)，16 个并发请求仅写入 1 条。首关回执丢失后重发，读档仍为 1 关、100 两。模拟断网、超时、连续 503 后恢复。当时默认离线，远端域名、测试服和微信真机待联调。
 
 **[PROD-04.3 五章预算与存档迁移](docs/prod/04-3/README.md)**　前十二关 ID 和顺序已固定。修复模拟回退十二关配置时章节主档损坏导致再升级丢进度的问题。六关、十二关旧档从 123 两起步，通关 30 关后回退重玩原末关，再升级均保留 30 关，余额分别为 23,628 和 20,568 两。431 项测试和类型检查通过。制作预算 167 人时，加载为本机解码实测，内存为纹理估算。未安装历史客户端，微信真机待 WX-03。
 
@@ -100,13 +115,15 @@ npm run server
 
 **PROD-04.4 [第十五关猿啼涧](docs/prod/04-4/stage-15/README.md)**　v0.4.78 / 配置 51 / 存档 5。古槐坪首胜解锁。11 台、25 波，首胜 800 两，重玩 240 两。优先在藤桥两侧布阵，兼顾相邻纵道。
 
-**[布阵提示](docs/prod/post-highlight.png)**　选中或拖动好汉时，木台沿台面显示椭圆高亮，储备格保留圆角矩形，射程仍为圆形。运行 `npm run check:preview -- --post-highlight` 复测青竹径。
+**[布阵提示](docs/prod/post-highlight.png)**　选中或拖动好汉时，木台沿台面显示椭圆高亮，储备格保留圆角矩形，射程仍为圆形。拖到已有好汉的位置时，仅用台面或卡槽高亮标记落点，绿色表示合成，金色表示换位，人物两侧不再画方括号。运行 `npm run check:preview -- --post-highlight` 复测青竹径。
 
 **PROD-04.4 [第十四关古槐坪](docs/prod/04-4/stage-14/README.md)**　v0.4.77 / 配置 50 / 存档 5。青竹径首胜解锁。敌军从左下分两路攻向西北寨门。11 台、25 波，首胜 750 两，重玩 225 两。优先守西侧短路。
 
 **PROD-01 · 盘山古道反向行军**　[首关](docs/prod/01-ascent/pass-ready.png)和[无尽](docs/prod/01-ascent/m5-02-loss-ready.png)采用[新底图](docs/prod/01-ascent/source.png)。敌军从左下入口 (196, 664) 沿 S 形山路攻向右上寨门 (564, 80)。15 个台位和全程长度不变，布阵时两处转弯提示朝上。移除额外路牌、石阶、雾层和敌人缩放。
 
 **JYT-05 全员召唤池**　[聚义堂](docs/jyt/05/menus-320-pool.png)取消换阵，顶部仅居中显示人数和银两，初始五人未培养时显示「培养 0 级」，招募史进或秦明直接获得培养 1 级。未拥有的好汉标注「招募需50两银子」。闯关和无尽模式每次普通召唤从所有已拥有好汉中独立等概率抽取，初始五人，招募史进、秦明后最多七人。旧档保留培养和专精，原编队不再限制召唤。普通召唤仍为 100 铜钱，羁绊按实际在场好汉激活。[五人首胜和七人重玩战报](docs/jyt/05/summon.json) · [重启首抽](docs/jyt/05/summon-restart.png) · [开局穷举](docs/jyt/05/openings.json)
+
+**M5-01 [无尽模式准备页](docs/endless/center-390.png)**　弹窗随屏幕高度和安全区调整位置，随行军师居中排列在目标说明与上山布阵之间。
 
 **M5-01 无尽模式退出确认**　暂停时点击「放弃本局并返回」，选择「取消」留在暂停页，选择「确认放弃」返回首页。闯关模式保持原操作。
 
@@ -240,7 +257,7 @@ v0.4.27 · [拖拽与点选引导、试玩包](docs/prod/02-4/guide/README.md) �
 
 **[MAP-06 拒马关](docs/v13/map-06/README.md)**　配置 40，存档 5。第六关「两赢童贯」使用专属地图，通关「梁山聚义」后解锁。运行 `node tools/compare-zigzag.cjs --chapter` 对照折箭岭和拒马关。
 
-**[MAP-05 回马坡泥地](docs/v13/map-05/README.md)**　配置 39，存档 5。第三关东侧泥地使敌军减速 25%，离开后恢复。重建网页后运行 `npm run check:preview -- --mud` 复测小屏，运行 `node tools/compare-twin.cjs --mud` 对照同图有无泥地的战果。
+**[MAP-05 回马坡泥地](docs/v13/map-05/README.md)**　第三关东侧泥地使敌军当前移速降低 25%。重建网页后运行 `npm run check:preview -- --mud`，按同一名步兵在上方直道、泥地、下方直道的位移和游戏时间[核对速度](docs/v13/map-05/speed/map-05-after.log)。运行 `node tools/compare-twin.cjs --mud` 对照同图有无泥地的战果。
 
 **[MAP-04 回马坡](docs/v13/map-04/README.md)**　配置 38，存档 5。第三关顺时针绕行一圈，返回路口后转向左下方的寨门。重建网页后运行 `npm run check:preview -- --loop` 复测小屏，运行 `node tools/compare-twin.cjs --loop` 对照新旧地图。
 
@@ -339,7 +356,7 @@ ART-01～03 记录原型素材接入、动作时点和音效功能。首发范�
 
 **第二关布阵**　敌人沿右侧下行，在底部掉头，再沿左侧上行。试把花荣放在右侧直路内侧的中间圆台，兼顾来敌与回程。李逵可守底部内弯，武松可在左侧补漏。[黄泥冈全图](docs/v13/ridge-guide-start.png) · [花荣跨臂射程](docs/v13/ux-02/ridge-range-archer.png) · [内弯群攻](docs/v13/ridge-bend.png)
 
-**第三关布阵**　[回马坡](docs/v13/map-05/field.png)共 10 波 160 人。敌人第一次经过路口向右上方前进，进入[东侧泥地](docs/v13/map-05/mud.png)时减速 25%，[离开泥地](docs/v13/map-05/clear.png)即解除地形减速。绕行一圈后从[左下方出环](docs/v13/map-05/exit.png)。可在泥地内侧布置近战好汉，延长攻击时间。林冲可守环内靠近路口的圆台，鲁智深守路口左侧。花荣会优先攻击剩余路程较短的敌人。
+**第三关布阵**　[回马坡](docs/v13/map-05/field.png)共 10 波 160 人。敌人第一次经过路口向右上方前进，进入[东侧泥地](docs/v13/map-05/speed/map-05-mud.png)时减速 25%，身旁显示「慢」。敌军挤在一起时共用标记，战场下方按实际人数提示。[离开泥地](docs/v13/map-05/speed/map-05-clear.png)即解除地形减速，绕行一圈后从[左下方出环](docs/v13/map-05/exit.png)。可在泥地内侧布置近战好汉，延长攻击时间。林冲可守环内靠近路口的圆台，鲁智深守路口左侧。花荣会优先攻击剩余路程较短的敌人。
 
 **第四关布阵**　[分马岭](docs/v13/map-03/field.png)共 12 波 220 人，其中骑兵 88 人。奇数波首人向左，偶数波首人向右，之后交替分流。右路短 112，后出发的敌人也可能先到。试把林冲放在岔口下方，花荣守[汇合处](docs/v13/map-03/join.png)，第 2、4 波选牌后补齐两侧火力。
 

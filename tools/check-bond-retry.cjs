@@ -21,7 +21,7 @@ module.exports = async (page) => {
     await boot();
     await resize(320, 568);
     await tap(609, 913);
-    await start(970, 1243);
+    await start(900, 1243);
     const plan = campaignPlan(0);
     for (const post of ['post-4', 'post-14']) await deploy(plan, post);
     assert.match(await labels(), /少华旧交/);

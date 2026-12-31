@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 
 global.wx = {
+    getStorageSync: (key) => key === 'liangshan.localApi',
     getDeviceInfo: () => ({ platform: 'devtools' }),
     async request({ url, method, data, header, success, fail }) {
         try {

@@ -686,6 +686,7 @@ test('ART-03 action cues, hit throttling and hide/show use bounded voices', asyn
             assert.equal(source.playOnAwake, false);
             source.play = () => played.push(name);
             source.stop = t.mock.fn();
+            source.pause = t.mock.fn();
         }
     };
     observe();
@@ -714,7 +715,10 @@ test('ART-03 action cues, hit throttling and hide/show use bounded voices', asyn
     now++;
     b.onHit({ id: 1 });
     events.hide();
-    assert.ok(Object.values(app.clips).every((s) => s.stop.mock.callCount() === 1));
+    for (const source of Object.values(app.clips)) {
+        assert.equal(source.stop.mock.callCount(), source.loop ? 0 : 1);
+        assert.equal(source.pause.mock.callCount(), source.loop ? 1 : 0);
+    }
     now += 500;
     app.sound('win');
     events.show();
@@ -994,7 +998,8 @@ test('PROFILE-02 offline WeChat first battle pause, return, relaunch, confirm an
     tap([64, 74]);
     assert.match(saved.p.labels.join(' '), /寨主资料/);
     tap([541, 758]);
-    tap([566, 207]);
+    tap([667, 205]);
+    assert.equal(saved.identity, undefined);
     assert.equal(saved.playerInfo.nickname, name);
     assert.equal(requests, 0);
     assert.deepEqual(errors, []);
@@ -1018,6 +1023,7 @@ test('AUDIO-01 menu mute persists and interruptions cannot resume hidden music',
         for (const [name, source] of Object.entries(app.clips)) {
             source.play = () => log.push(name);
             source.stop = () => log.push('-' + name);
+            source.pause = () => log.push('pause:' + name);
         }
     }
     watch();
@@ -1043,13 +1049,14 @@ test('AUDIO-01 menu mute persists and interruptions cannot resume hidden music',
     assert.deepEqual(log, [
         'lakeWind',
         'musicBattle',
-        '-musicBattle',
+        'pause:musicBattle',
         'musicBoss',
-        '-musicBoss',
+        'pause:musicBoss',
         'musicBattle',
     ]);
     events.interrupt(true);
     events.hide();
+    assert.ok(!log.includes('-musicBattle') && !log.includes('-musicBoss'));
     log.length = 0;
     events.interrupt(false);
     app.syncMusic();

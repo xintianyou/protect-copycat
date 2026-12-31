@@ -74,6 +74,7 @@ function scene(
         area() {}
         strip() {}
         road() {}
+        profileIcons() {}
         ring() {}
         box() {}
     }
@@ -83,7 +84,7 @@ function scene(
         director: { loadScene: loader?.loadScene, getScene: () => ({ name: loader?.scene ?? 'Liangshan' }) },
         Component: class {
             isValid = true;
-            node = { addComponent: () => ({ stop() {}, play() {}, destroy() {} }) };
+            node = { addComponent: () => ({ stop() {}, pause() {}, play() {}, destroy() {} }) };
         },
         _decorator: { ccclass: () => (type) => type },
         Node: class {},

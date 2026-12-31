@@ -9,7 +9,7 @@ module.exports = async function (page) {
     await boot();
     await resize(320, 568);
     await tap(609, 913);
-    await start(970, 1);
+    await start(900, 1);
     const pos = await page.evaluate(() => {
         const a = window.entry(),
             b = a.b;

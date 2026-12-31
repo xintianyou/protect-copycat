@@ -247,7 +247,10 @@ export class Entry extends Component {
                 await new Promise<void>((success, fail) => wx!.setClipboardData({ data, success, fail }));
             } else await navigator.clipboard.writeText(data);
             copied = true;
-        } catch {}
+        } catch (error) {
+            const e = error as { errno?: number; errMsg?: string; message?: string } | undefined;
+            console.warn('[PROFILE] copyPlayerId', e?.errno, e?.errMsg ?? e?.message);
+        }
         if (this.isValid && this.playerInfo?.id === id) {
             this.notify(copied ? '玩家ID已复制' : '复制失败，请重试');
             this.render();
@@ -297,13 +300,17 @@ export class Entry extends Component {
     }
     private rankRequest = 0;
     rank?: Rankings | 'loading' | 'failed';
-    async refreshRank() {
+    rankEndless = false;
+    rankOffset = 0;
+    async refreshRank(endless = this.rankEndless) {
         const account = this.network.account;
-        if (!account || this.rank === 'loading') return;
+        if (!account || (this.rank === 'loading' && endless === this.rankEndless)) return;
+        this.rankEndless = endless;
+        this.rankOffset = 0;
         const request = ++this.rankRequest;
         this.rank = 'loading';
         try {
-            const result = await requestRank(account);
+            const result = await requestRank(account, endless);
             if (this.network.account === account && this.rank && request === this.rankRequest)
                 this.rank = result;
         } catch (status) {
@@ -431,7 +438,7 @@ export class Entry extends Component {
                 this.pendingBuild = undefined;
                 this.pendingTraining = undefined;
                 this.session?.battle.hide();
-                this.stopSounds();
+                this.stopSounds(true);
             },
             () => {
                 this.hidden = false;
@@ -443,7 +450,7 @@ export class Entry extends Component {
             },
             (active) => {
                 this.interrupted = active;
-                if (active) this.stopSounds();
+                if (active) this.stopSounds(true);
             },
         );
         this.sceneName = director.getScene()!.name;
@@ -700,7 +707,8 @@ export class Entry extends Component {
         if (b && (b.mode === 'loss' || b.mode === 'win')) return;
         const next = !b ? 'musicHome' : b.mobs.some((e) => e.kind === 4) ? 'musicBoss' : 'musicBattle';
         if (this.music === next || !this.clips[next]) return;
-        if (this.music) this.clips[this.music].stop();
+        // Keep each track's position across boss waves.
+        if (this.music) this.clips[this.music].pause();
         else this.clips.lakeWind.play();
         this.music = next;
         this.clips[next].play();
@@ -716,8 +724,11 @@ export class Entry extends Component {
         this.lastPlayed[name] = now;
         this.clips[name].play();
     }
-    stopSounds() {
-        for (const source of Object.values(this.clips)) source.stop();
+    stopSounds(temporary = false) {
+        for (const source of Object.values(this.clips)) {
+            if (temporary && source.loop) source.pause();
+            else source.stop();
+        }
         this.music = '';
         this.lastPlayed = {};
     }

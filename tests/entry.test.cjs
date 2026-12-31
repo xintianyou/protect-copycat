@@ -50,6 +50,20 @@ test('a fast drag can merge with just a start and end event', () => {
     assert.equal(b.slots[16].level, 2);
     assert.equal(b.slots[15], null);
 });
+test('dragging onto a reserve hero highlights only the card for a merge', () => {
+    const { app, b, slot, touch } = scene();
+    b.recruit();
+    b.recruit();
+    const [tx, ty] = slot(b.field + 1);
+    touch('down', slot(b.field));
+    let highlighted = false;
+    app.p.box = (x, y, w, h, fill, radius, edge) => {
+        assert.ok(!(w === 7 && h === 38));
+        if (x === tx && y === ty && edge === '#83ffac' && fill === '#fcda6d88') highlighted = true;
+    };
+    touch('move', [tx, ty]);
+    assert.ok(highlighted);
+});
 test('aiming with the lifted portrait or fingertip reaches the same hero on every first-map post', () => {
     const { app, b, slot, touch } = scene();
     b.coins = b.field * 2 * rules.price;
@@ -60,7 +74,7 @@ test('aiming with the lifted portrait or fingertip reaches the same hero on ever
         let portrait;
         const brackets = [];
         app.p.box = (x, y, w, h, fill) => {
-            if (w === 7 && h === 38 && fill === '#83ffac') brackets.push([x, y]);
+            if (w === 7 && h === 38) brackets.push([x, y]);
         };
         app.p.art = (sprite, x, y) => {
             if (sprite === rules.heroes[0].sprite) portrait = [x, y];
@@ -71,11 +85,8 @@ test('aiming with the lifted portrait or fingertip reaches the same hero on ever
         assert.ok(lift > 0);
         const [x, y] = slot(i);
         touch('move', [x, y + lift]);
-        // Once the lifted portrait reaches the post, brackets replace it around the target.
-        const [[left, top], [right, bottom]] = brackets.slice(-2);
-        assert.ok(left < x && right > x && Math.abs((left + right) / 2 - x) < 1e-6);
-        assert.equal(top, y);
-        assert.equal(bottom, y);
+        assert.deepEqual(brackets, []);
+        assert.notDeepEqual(portrait, [x, y]);
         assert.equal(app.at({ x, y: y + lift }), i);
         touch('up', [x, y + lift]);
         assert.equal(b.slots[i].level, 2);
@@ -796,7 +807,7 @@ function fullTrial() {
     app.render();
     tap([609, 913]);
     app.render();
-    tap([360, 970]);
+    tap([360, 900]);
     const b = app.b;
     assert.ok(b.endless);
     b.mode = 'fight';

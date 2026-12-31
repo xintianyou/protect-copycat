@@ -1,5 +1,9 @@
 const test = require('node:test'),
     assert = require('node:assert/strict');
+function rankService(rows) {
+    const { RankService } = require('../server/dist/rank/rank.service');
+    return new RankService({ pool: { execute: async () => [rows] } });
+}
 test('RANK-01 offline and refresh from home', async (t) => {
     const { app, tap, labels } = require('./scene.cjs').scene({ silver: 123 });
     const profile = { id: 100005, nickname: '梁山踏浪客18', avatar: 'lu', confirmed: 1 };
@@ -7,9 +11,12 @@ test('RANK-01 offline and refresh from home', async (t) => {
     let offline = true;
     const self = { ...profile, score: 3, place: 1, mine: 1 };
     global.wx = {
-        request({ url, success, fail }) {
+        async request({ url, data, success, fail }) {
             if (url.endsWith('/rank') && offline) return fail();
-            success({ statusCode: 200, data: url.endsWith('/rank') ? { top: [self], self } : profile });
+            success({
+                statusCode: 200,
+                data: url.endsWith('/rank') ? await rankService([self]).leaderboard('user', data) : profile,
+            });
         },
     };
     t.after(() => delete global.wx);
@@ -27,7 +34,17 @@ test('RANK-01 offline and refresh from home', async (t) => {
     assert.match(labels(), /连接失败/);
     offline = false;
     await click(235, 1044);
-    assert.match(labels(), /梁山踏浪客18.*我的排名.*3 分/);
+    assert.match(labels(), /景阳冈镇山虎69 24 关.*我的排名  第 10 名   3 关/);
+    assert.doesNotMatch(labels(), /模拟/);
+    app.hits.find((h) => h.swipe).swipe(900);
+    assert.equal(app.rankOffset, 4);
+    assert.match(labels(), /梁山踏浪客18 3 关.*梁山追风侠57 3 关.*我的排名/);
+    await click(455, 205);
+    assert.equal(app.rankOffset, 0);
+    assert.match(labels(), /景阳冈镇山虎69 48 波.*我的排名  第 12 名   3 波/);
+    await click(477, 1044);
+    await click(618, 74);
+    assert.equal(app.rankEndless, false);
     await click(477, 1044);
     assert.doesNotMatch(labels(), /寨主资料/);
 });
@@ -61,7 +78,12 @@ test(
         }
         const a = accounts[0],
             b = accounts[1];
-        assert.deepEqual(await post('rank', {}, a), { top: [], self: null });
+        const empty = await post('rank', {}, a);
+        assert.equal(empty.top.length, 12);
+        assert.equal(empty.self, null);
+        assert.deepEqual(await post('rank', {}, b), empty);
+        assert.equal((await db.query('SELECT COUNT(*) AS n FROM player_profiles'))[0][0].n, 10);
+        assert.equal((await db.query('SELECT COUNT(*) AS n FROM player_receipts'))[0][0].n, 0);
         const row = {
             id: 'rank-test-001',
             level: 'liangshan',
@@ -78,13 +100,34 @@ test(
         await post('settlements', { ...row, id: 'rank-test-002' }, a);
         await post('settlements', { ...row, id: 'rank-test-002', level: 'birthday-gifts', cleared: 2 }, b);
         const { top, self } = await post('rank', {}, accounts[9]);
-        assert.equal(top.length, 8);
-        assert.equal(self.place, 10);
+        const run = { ...row, level: 'endless', result: 'loss', id: 'endless-test-001' };
+        await post('settlements', run, a);
+        const board = () => post('rank', { mode: 'endless' }, a);
+        assert.equal((await board()).self, null);
+        assert.equal((await board()).top[0].score, 48);
+        for (const waves of [-1, 1.5, '4', 1000001]) await post('settlements', { ...run, waves }, b, 400);
+        await post('settlements', { ...run, waves: 15 }, b);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        await post('settlements', { ...run, id: 'endless-test-002', waves: 15 }, a);
+        await post('settlements', { ...run, id: 'endless-test-003', waves: 5 }, a);
+        assert.equal((await board()).self.place, 9);
+        assert.equal((await board()).self.score, 15);
+        for (let i = 10; i < 110; i++) {
+            const user = await post('login', { code: 'rank-' + i });
+            await post('profile', { confirm: user.profile.nickname, avatar: 'lu' }, user);
+            await post('settlements', { ...run, waves: i + 10 }, user);
+        }
+        const full = await board();
+        assert.equal(full.top.length, 100);
+        assert.equal(full.top[99].score, 20);
+        assert.equal(full.self.place, 102);
+        assert.equal(top.length, 12);
+        assert.equal(self.place, 12);
         assert.equal(self.mine, 1);
-        assert.deepEqual(top[0], { place: 1, score: 2, avatar: 'lu', nickname: b.profile.nickname, mine: 0 });
-        assert.equal(top[1].nickname, a.profile.nickname);
-        assert.equal(top[1].score, 1);
-        assert.deepEqual((await post('rank', {}, b)).top[0].mine, 1);
+        assert.deepEqual(top[2], { place: 3, score: 2, avatar: 'lu', nickname: b.profile.nickname, mine: 0 });
+        assert.equal(top[3].nickname, a.profile.nickname);
+        assert.equal(top[3].score, 1);
+        assert.equal((await post('rank', {}, b)).top[2].mine, 1);
     },
 );
 test('RANK-01 reopening ignores an older response', async (t) => {
@@ -102,4 +145,34 @@ test('RANK-01 reopening ignores an older response', async (t) => {
     requests[0]({ statusCode: 200, data: { top: [], self: { place: 9 } } });
     await old;
     assert.deepEqual(app.rank, data);
+});
+test('RANK-01 mixed standings avoid nickname collisions and preserve full boards', async () => {
+    const { app, labels } = require('./scene.cjs').scene({ silver: 123 });
+    const me = { nickname: '清风寨逐月鹰36', place: 1, avatar: 'lu', mine: 1, score: 30 };
+    app.network.account = { profile: { ...me, confirmed: 1, id: 100004 } };
+    app.home();
+    app.rank = { top: [me], self: me };
+    app.render();
+    assert.doesNotMatch(labels(), /景阳冈镇山虎69/);
+    app.rank = await rankService([me]).leaderboard('user', {});
+    app.render();
+    assert.match(labels(), /清风寨逐月鹰36 30 关.*景阳冈镇山虎69 24 关.*我的排名  第 1 名/);
+    app.hits.find((h) => h.swipe).swipe(900);
+    assert.match(labels(), /清风寨逐月鹰37 7 关/);
+    assert.equal(app.rank.top.length, 12);
+    app.rankOffset = 0;
+    app.rank = {
+        top: Array.from({ length: 100 }, (_, i) => ({
+            ...me,
+            nickname: '玩家' + i,
+            place: i + 1,
+            mine: 0,
+            score: 1,
+        })),
+        self: { ...me, place: 101, score: 1 },
+    };
+    app.render();
+    app.hits.find((h) => h.swipe).swipe(10000);
+    assert.match(labels(), /玩家99 1 关.*我的排名  第 101 名/);
+    assert.doesNotMatch(labels(), /逐月鹰|模拟/);
 });

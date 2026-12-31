@@ -7,6 +7,7 @@
     "version": "3.8.8"
   },
   "scripts": {
+    "deploy": "bash server/deploy.sh",
     "server": "npm --prefix server ci --include=dev --no-audit && npm --prefix server run build && npm --prefix server run migrate && npm --prefix server start",
     "typecheck": "tsc --noEmit",
     "test": "npm --prefix server run build && tsc -p tests/tsconfig.json && node --test tests/*.test.cjs",

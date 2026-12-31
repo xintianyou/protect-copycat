@@ -16,7 +16,7 @@ module.exports = async function (page) {
     async function play(name) {
         let paused;
         await tap(609, 913);
-        await start(970, 1);
+        await start(900, 1);
         assert.match(await labels(), /无限试炼/);
         await shot(name + '-ready');
         const layout = previewLayout(rules, rules.campaign[0]);

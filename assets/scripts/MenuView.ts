@@ -561,11 +561,12 @@ export function menu(scene: Entry) {
         if (scene.page === 'event') return eventPanel(scene);
     }
     if (scene.page === 'endlessPrep') {
-        campaignBoard(scene, '无尽模式', 710, 930, 42);
-        p.text('无限试炼', 360, 445, 38, gold);
-        p.text('最高纪录 · ' + (scene.profile.endlessBest ?? 0) + ' 波', 360, 514, 30);
-        p.text('守住寨门，挑战更多波次', 360, 598, 26, '#bbe4cf');
-        return preparation(scene, true);
+        const shift = scene.homeShift - 70;
+        campaignBoard(scene, '无尽模式', 710 + shift, 930, 42);
+        p.text('无限试炼', 360, 445 + shift, 38, gold);
+        p.text('最高纪录 · ' + (scene.profile.endlessBest ?? 0) + ' 波', 360, 514 + shift, 30);
+        p.text('守住寨门，挑战更多波次', 360, 598 + shift, 26, '#bbe4cf');
+        return preparation(scene, true, shift);
     }
     if (scene.page === 'quests') return quests(scene);
     if (scene.page === 'village') return village(scene);
@@ -697,7 +698,7 @@ export function menu(scene: Entry) {
         });
         const info = scene.playerInfo;
         if (info && scene.signedIn)
-            plaque('card', scene, X(568), Y(206), 154, 62, '排行榜', () => void scene.refreshRank());
+            plaque('card', scene, X(568), Y(206), 154, 62, '排行榜', () => void scene.refreshRank(false));
         if (info && (info.confirmed === 0 || scene.profileOpen)) {
             if (scene.identity?.id !== info.id) {
                 const index = scene.c.heroes.findIndex((h) => h.heroId === info.avatar);
@@ -824,11 +825,13 @@ export function menu(scene: Entry) {
     preparation(scene, false);
 }
 
-function preparation(scene: Entry, endless: boolean) {
+function preparation(scene: Entry, endless: boolean, shift = 0) {
     const p = scene.p;
     const key = endless ? 'endlessAdviser' : 'adviser';
     const escort = scene.c.advisers[scene[key]];
-    p.text('随行军师 · ' + escort.name, 360, 740, 27, gold);
+    // Centre the adviser block between the goal and the dragon button with room for effect notes.
+    const adviserShift = shift - (endless ? 40 : 0);
+    p.text('随行军师 · ' + escort.name, 360, 740 + adviserShift, 27, gold);
     const compact = scene.c.advisers.length >= 4;
     // Match the 518-unit span of the stage cards, including the gaps between advisers.
     const gap = 10;
@@ -839,7 +842,7 @@ function preparation(scene: Entry, endless: boolean) {
             'card',
             scene,
             x,
-            826,
+            826 + adviserShift,
             spacing - gap,
             102,
             '',
@@ -849,23 +852,27 @@ function preparation(scene: Entry, endless: boolean) {
             },
             scene[key] === i ? red : teal,
         );
-        p.text(a.name, x, compact ? 797 : 805, 28);
+        p.text(a.name, x, compact ? 797 + adviserShift : 805 + adviserShift, 28);
         if (compact) {
             const [stat, value] = describe(a).split(/ (?=\+)/);
-            p.text(stat, x, 827, 22, gold);
-            if (value) p.text(value, x, 854, 23, gold);
-        } else p.text(describe(a), x, 849, 22, gold);
+            p.text(stat, x, 827 + adviserShift, 22, gold);
+            if (value) p.text(value, x, 854 + adviserShift, 23, gold);
+        } else p.text(describe(a), x, 849 + adviserShift, 22, gold);
     });
     const effect = escort.effect;
-    if (effect === 'damage') p.text('普通攻击和合成爆发的伤害都会提高', 360, 899, 22, '#bbe4cf');
-    if (effect === 'pierce') p.text('攻击和合成爆发忽略部分护甲，最低降至 0', 360, 899, 22, '#bbe4cf');
-    if (effect === 'shield') p.text('护盾优先抵扣伤害，首领抵门仍会失守', 360, 899, 22, '#ffb994');
-    if (effect === 'attackSpeed') p.text('全体好汉出手更快，可叠加枪林如雨', 360, 899, 22, '#bbe4cf');
+    if (effect === 'damage')
+        p.text('普通攻击和合成爆发的伤害都会提高', 360, 899 + adviserShift, 22, '#bbe4cf');
+    if (effect === 'pierce')
+        p.text('攻击和合成爆发忽略部分护甲，最低降至 0', 360, 899 + adviserShift, 22, '#bbe4cf');
+    if (effect === 'shield')
+        p.text('护盾优先抵扣伤害，首领抵门仍会失守', 360, 899 + adviserShift, 22, '#ffb994');
+    if (effect === 'attackSpeed')
+        p.text('全体好汉出手更快，可叠加枪林如雨', 360, 899 + adviserShift, 22, '#bbe4cf');
     plaque(
         'dragon',
         scene,
         360,
-        970,
+        970 + shift,
         455,
         98,
         '上山布阵',
@@ -877,15 +884,33 @@ function preparation(scene: Entry, endless: boolean) {
         red,
         36,
     );
-    plaque('jade', scene, 360, 1081, 200, 63, '返回', () => scene.home(), teal, 24);
+    plaque('jade', scene, 360, 1081 + shift, 200, 63, '返回', () => scene.home(), teal, 24);
+}
+
+function profileHeading(scene: Entry, label: string, y: number) {
+    const p = scene.p;
+    for (const side of [-1, 1]) {
+        p.box(360 + side * 130, y, 64, 2, '#ad9d70aa', 1);
+        p.text('◇◇', 360 + side * 87, y, 15, '#c2ae78');
+    }
+    p.text(label, 360, y, 30, ivory);
 }
 
 function playerId(scene: Entry, id: number, y: number) {
     const p = scene.p;
-    p.text('玩家ID：' + id, 337, y, 24, gold);
-    p.box(454, y - 4, 19, 24, '#ffffff00', 3, gold, 2);
-    p.box(461, y + 3, 19, 24, ink, 3, gold, 2);
-    scene.hits.push({ x: 360, y, w: 292, h: 62, run: () => void scene.copyPlayerId(id) });
+    profileHeading(scene, '玩家 ID', y - 59);
+    p.box(360, y, 350, 46, '#274644', 22, '#72846b', 2);
+    p.box(360, y, 338, 38, '#ffffff00', 19, '#516855', 1);
+    p.text('玩家ID：' + id, 314, y, String(id).length > 8 ? 20 : 23, ivory);
+    for (const [x, cy] of [
+        [435, y - 4],
+        [428, y + 3],
+    ]) {
+        p.box(x, cy, 19, 24, ivory, 4);
+        p.box(x, cy, 13, 18, '#274644', 2);
+    }
+    p.text('复制', 480, y, 23, ivory);
+    scene.hits.push({ x: 360, y, w: 350, h: 62, run: () => void scene.copyPlayerId(id) });
 }
 
 function playerPanel(scene: Entry, draft?: Entry['identity']) {
@@ -896,10 +921,13 @@ function playerPanel(scene: Entry, draft?: Entry['identity']) {
     if (draft) {
         p.text(scene.profileOpen ? '寨主资料' : '初入梁山', 360, 205, 42, gold);
         if (scene.profileOpen && enabled) {
-            p.text('取消', 566, 207, 25, gold);
-            scene.hits.push({ x: 566, y: 207, w: 100, h: 70, run: () => scene.closeProfile() });
+            p.ring(667, 205, 27, '#8f4c24', '#822919');
+            p.ring(667, 205, 23, gold, '#a33e23');
+            p.text('×', 667, 203, 42, ivory);
+            scene.hits.push({ x: 667, y: 205, w: 78, h: 78, run: () => scene.closeProfile() });
         }
-        p.text('选择头像', 360, 303, 30, ivory);
+        profileHeading(scene, '选择头像', 303);
+        for (const y of [347, 540]) p.box(360, y, 528, 2, '#86b8a24d', 1);
         const heroes = scene.c.heroes;
         const start = draft.offset;
         const move = p.avatarStrip(start, (row) => {
@@ -907,18 +935,18 @@ function playerPanel(scene: Entry, draft?: Entry['identity']) {
                 const x = 60 + i * 120,
                     owned = ownsHero(h, scene.profile.training),
                     selected = h.heroId === draft.avatar;
-                row.box(
-                    x,
-                    -22,
-                    104,
-                    104,
-                    selected ? teal : ink,
-                    14,
-                    selected ? gold : '#99774e',
-                    selected ? 5 : 2,
-                );
-                row.art(h.portrait, x, -22, 97, 88);
-                if (!owned) row.box(x, -22, 102, 102, '#081626ad', 14);
+                if (selected) {
+                    row.ring(x, -22, 56, '#ecaa4255', '#ffbd4744');
+                    row.ring(x, -22, 53, gold, '#ac6426');
+                }
+                row.ring(x, -22, 49, selected ? '#fff3a8' : '#cdb083', ink);
+                row.ring(x, -22, 43, '#38605a', '#09292c');
+                row.art(h.portrait, x, -22, 89, 84);
+                if (!owned) row.ring(x, -22, 46, '#08162655', '#081626ad');
+                if (selected) {
+                    row.ring(x + 35, 13, 15, gold, '#89501f');
+                    row.text('✓', x + 35, 12, 22, ivory);
+                }
                 row.text(owned ? h.name : '未招募', x, 57, 23, selected ? gold : ivory);
             });
         });
@@ -941,14 +969,31 @@ function playerPanel(scene: Entry, draft?: Entry['identity']) {
                     },
                 });
             });
-        p.text('设置昵称', 360, 676, 30, ivory);
-        p.box(310, 758, 350, 72, ink, 10, gold, 2);
-        p.text(draft.nickname || '点击输入昵称', 310, 758, 29, ivory);
-        p.box(541, 758, 66, 66, ivory, 12);
-        for (const i of [-1, 0, 1]) {
-            p.box(541 + i * 17, 758 + i * 17, 10, 10, red, 5);
-            if (i) p.box(541 + i * 17, 758 - i * 17, 10, 10, red, 5);
+        const maxOffset = heroes.length * 120 - 540;
+        for (const side of [-1, 1]) {
+            if (side < 0 ? start <= 0 : start >= maxOffset) continue;
+            const x = 360 + side * 286;
+            p.text(side < 0 ? '‹' : '›', x, 421, 54, gold);
+            if (enabled)
+                scene.hits.push({
+                    x,
+                    y: 423,
+                    w: 32,
+                    h: 104,
+                    run: () => {
+                        draft.offset = Math.max(0, Math.min(maxOffset, start + side * 480));
+                    },
+                });
         }
+        profileHeading(scene, '设置昵称', 676);
+        p.box(310, 760, 352, 74, '#061f22', 13, '#74522e', 4);
+        p.box(310, 758, 348, 70, '#e4c387', 12);
+        p.box(310, 758, 342, 64, '#547064', 10);
+        p.box(310, 758, 336, 58, '#102c30', 8);
+        p.text(draft.nickname || '点击输入昵称', 292, 758, draft.nickname.length > 8 ? 25 : 29, ivory);
+        p.profileIcons();
+        p.box(541, 784, 53, 24, '#694224', 7, '#cc9556', 2);
+        p.text('随机', 541, 784, 17, ivory);
         if (enabled) {
             scene.hits.push({ x: 310, y: 758, w: 350, h: 72, run: () => scene.editNickname() });
             scene.hits.push({
@@ -959,7 +1004,7 @@ function playerPanel(scene: Entry, draft?: Entry['identity']) {
                 run: () => void scene.changeProfile({ preview: true }),
             });
             plaque(
-                'jade',
+                'dragon',
                 scene,
                 360,
                 1044,
@@ -992,22 +1037,68 @@ function rankPanel(scene: Entry) {
     const p = scene.p,
         rank = scene.rank;
     board(scene, 'village', 598, 1190);
-    p.text('全服闯关榜 · 前八名', 360, 205, 36, gold);
-    p.text('累计联网胜关，每关 1 分，同分按编号从小到大', 360, 270, 21, ivory);
+    const endless = scene.rankEndless,
+        unit = endless ? ' 波' : ' 关';
+    for (const mode of [false, true]) {
+        plaque(
+            'card',
+            scene,
+            mode ? 455 : 265,
+            205,
+            154,
+            62,
+            mode ? '无尽榜' : '闯关榜',
+            () => {
+                if (mode !== endless) void scene.refreshRank(mode);
+            },
+            mode === endless ? red : teal,
+        );
+    }
+    p.text((endless ? '最高守住波数' : '累计不同胜关') + ' · 同分按达成先后排序', 360, 268, 21, ivory);
     if (typeof rank === 'object') {
-        if (!rank.top.length) p.text('暂无上榜寨主', 360, 565, 30, ivory);
-        rank.top.forEach((r, i) => {
-            const y = 345 + i * 73,
-                color = r.mine ? gold : ivory;
-            p.box(360, y, 540, 65, r.mine ? teal : ink, 10);
-            p.text(String(r.place), 125, y, 25, color);
+        const { top: rows, self } = rank;
+        const start = scene.rankOffset,
+            visible = 8;
+        rows.slice(start, start + visible).forEach((r, i) => {
+            const y = 327 + i * 69;
+            p.box(360, y, 540, 62, r.mine ? teal : ink, 10);
+            if (r.place <= 3) {
+                p.box(132, y, 44, 44, ['#ffd364', '#dce6ef', '#e59b68'][r.place - 1], 22, ivory, 2);
+                p.text(String(r.place), 132, y, 26, ink);
+            } else p.text(String(r.place), 132, y, 22, ivory);
             const h = scene.c.heroes.find((h) => h.heroId === r.avatar);
-            if (h) p.art(h.portrait, 191, y, 64, 57);
-            p.text(r.nickname, 364, y, 24, color);
-            p.text(r.score + ' 分', 559, y, 24, color);
+            if (h) p.art(h.portrait, 193, y, 61, 54);
+            p.text(r.nickname, 363, y, 24, ivory);
+            p.text(r.score + unit, 553, y, 22, gold);
+        });
+        scene.hits.push({
+            x: 360,
+            y: 570,
+            w: 550,
+            h: 550,
+            run: () => {},
+            swipe: (dy) => {
+                const next = Math.max(0, Math.min(rows.length - visible, start + Math.round(dy / 69)));
+                if (next !== scene.rankOffset) {
+                    scene.rankOffset = next;
+                    scene.render();
+                }
+            },
         });
         p.text(
-            rank.self ? '我的排名  第 ' + rank.self.place + ' 名   ' + rank.self.score + ' 分' : '我尚未上榜',
+            '全服前 100 名 · 上下滑动  ' +
+                (start + 1) +
+                '–' +
+                Math.min(start + visible, rows.length) +
+                ' / ' +
+                rows.length,
+            360,
+            876,
+            20,
+            ivory,
+        );
+        p.text(
+            self ? '我的排名  第 ' + self.place + ' 名   ' + self.score + unit : '我尚未上榜',
             360,
             945,
             27,

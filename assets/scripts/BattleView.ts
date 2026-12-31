@@ -805,8 +805,11 @@ function drawEnemy(scene: Entry, e: Mob, k: number) {
 // Resolve overlaps in display space without changing simulation or targeting order.
 function drawEnemyStatus(scene: Entry, k: number) {
     const { b, p } = scene;
+    let mudCount = 0;
     const bars = b.mobs.map((e) => {
         const data = b.c.enemies[e.kind];
+        const inMud = b.road.mud.length > 0 && b.road.inMud(e.s);
+        if (inMud) mudCount++;
         const { x, y } = scene.screen(e),
             w = data.size * k;
         const priority =
@@ -815,7 +818,7 @@ function drawEnemyStatus(scene: Entry, k: number) {
                 : e.hp < e.max
                   ? 1
                   : 0;
-        return { e, data, x, y, w, top: y - w / 2, priority };
+        return { e, data, x, y, w, top: y - w / 2, priority, inMud };
     });
     bars.sort(
         (a, b) =>
@@ -846,17 +849,19 @@ function drawEnemyStatus(scene: Entry, k: number) {
         visible.push(bar);
     }
     // Paint named threats last so their warnings stay in front.
-    for (const { e, data, x, top, w } of visible.reverse()) {
+    const marked: typeof bars = [];
+    for (const bar of visible.reverse()) {
+        const { e, data, x, y, top, w, inMud } = bar;
         p.box(x, top, w * 0.85, 11, ink, 4);
         const health = ((w * 0.85 - 4) * e.hp) / e.max;
-        p.box(
-            x - w * 0.425 + 2 + health / 2,
-            top,
-            health,
-            7,
-            e.left > 0 || scene.b.road.inMud(e.s) ? '#85eafa' : '#f25330',
-            3,
-        );
+        p.box(x - w * 0.425 + 2 + health / 2, top, health, 7, e.left > 0 || inMud ? '#85eafa' : '#f25330', 3);
+        // Leave the lane clear and share one badge when enemies bunch up.
+        if (inMud && !marked.some((m) => Math.abs(m.y - y) < 42 && Math.abs(m.x - x) < 42)) {
+            const badgeX = Math.min(696, x + w / 2 + 22);
+            p.box(badgeX, y, 38, 38, '#103e42', 12, '#85eafa', 3);
+            p.text('慢', badgeX, y, 26, '#adfbff');
+            marked.push(bar);
+        }
         if (data.enemyId === 'boss') {
             const near = b.fieldMap.roads[e.route ?? 0].remainingDistance(e.s) < 200;
             const labelY = Math.max(208, top - 21);
@@ -891,6 +896,7 @@ function drawEnemyStatus(scene: Entry, k: number) {
             p.text(close ? '撞门 ' + data.hit : data.name, x, labelY, 20, siege ? ivory : gold);
         }
     }
+    return mudCount;
 }
 // Forecast only the pose. Battle.attack still owns target selection, damage and contact.
 function prepareSwing(scene: Entry, slot: number) {
@@ -1661,7 +1667,7 @@ export function board(scene: Entry) {
         else if (h.melee && h.heroId !== 'lu' && h.heroId !== 'li' && h.shape !== 'strip')
             p.weaponTrail(scene.slot(f.slot), scene.screen(f), h.heroId, 1 - f.t / duration.attack);
     }
-    drawEnemyStatus(scene, k);
+    const mudCount = drawEnemyStatus(scene, k);
     if (scene.flow.leakTime > 0) {
         const gate = scene.screen(b.road.points[b.road.points.length - 1]);
         const t = 1 - scene.flow.leakTime / 0.72;
@@ -1707,9 +1713,12 @@ export function board(scene: Entry) {
             );
         } else if (b.canReinforce && !sel)
             p.text('点选好汉可召唤同名同级并合成，满员也可用', 360, 919, 22, gold);
-        else if (b.road.mud.length)
-            p.text('敌军在泥地减速 ' + b.road.mud[0].slowPercent + '%，离开后恢复原速', 360, 919, 23, gold);
-        else p.text('敌军沿箭头行进  ·  在圆台布阵守住寨门', 360, 919, 22, '#efd6a6');
+        else if (b.road.mud.length) {
+            const percent = b.road.mud[0].slowPercent + '%';
+            if (mudCount)
+                p.text('泥地减速 ' + percent + '  ·  ' + mudCount + ' 名敌军受影响', 360, 919, 25, '#85eafa');
+            else p.text('敌军在泥地减速 ' + percent + '，离开后恢复原速', 360, 919, 23, gold);
+        } else p.text('敌军沿箭头行进  ·  在圆台布阵守住寨门', 360, 919, 22, '#efd6a6');
     }
     let hint = '守住寨门，随时可召唤和换位';
     if (b.mode === 'ready') {
@@ -1898,17 +1907,8 @@ export function board(scene: Entry) {
     if (guiding) guide(scene, teachMerge ? pairKind : -1);
     if (scene.drag && sel) {
         const { x, y } = scene.drag;
-        // An occupied destination already has a portrait. Mark its edges instead of covering it.
-        if (dest >= 0 && b.slots[dest]) {
-            const center = scene.slot(dest);
-            const r = dest >= b.field ? 58 : b.stand(dest).radius * k;
-            const color = b.result(scene.selected, dest) === 'merge' ? '#83ffac' : gold;
-            for (const side of [-1, 1]) {
-                const edge = center.x + side * r;
-                p.box(edge, center.y, 7, 38, color, 3);
-                for (const d of [-1, 1]) p.box(edge - side * 6, center.y + d * 18, 17, 6, color, 3);
-            }
-        } else if (dest >= 0 || (y >= 225 && y <= 882)) {
+        // Occupied slots already show the hero and the highlighted card or platform.
+        if (dest >= 0 ? !b.slots[dest] : y >= 225 && y <= 882) {
             p.art(c.heroes[sel.kind].sprite, x, y - 38, 90, 80);
             p.ring(x, y, 8, ivory, dest >= 0 ? gold : red);
         }

@@ -6,11 +6,10 @@ module.exports = async function checkTwin(page) {
     const loop = mud || process.argv.includes('--loop');
     const fork = process.argv.includes('--fork');
     const stage = loop ? 2 : fork ? 3 : 4;
-    const { shot, boot, tap, resize, start, waitPage, deploy, drag, screen, checkSave } = await previewTouch(
-        page,
-        mud ? 'map-05' : loop ? 'map-04' : fork ? 'map-03' : 'map-02',
-    );
-    const progress = require('../docs/v13/m4-06/fresh.json').progress;
+    const { shot, boot, tap, resize, start, waitPage, deploy, drag, screen, checkSave, labels } =
+        await previewTouch(page, mud ? 'map-05' : loop ? 'map-04' : fork ? 'map-03' : 'map-02');
+    const save = require('../docs/v13/m4-06/fresh.json').progress;
+    const progress = { ...save, cleared: stage, unlocked: save.unlocked.slice(0, stage + 1) };
     await page.evaluate((value) => {
         for (const key of ['ls.progress.5', 'ls.progress.5.backup']) localStorage.setItem(key, value);
     }, JSON.stringify(progress));
@@ -43,10 +42,35 @@ module.exports = async function checkTwin(page) {
         loop ? 0 : 1,
     ]);
     if (loop) {
+        // Measure the same soldier's displacement on three straight sections, independently of inMud().
+        const measure = async (axis, from, to) => {
+            const samples = [];
+            for (const target of [from, to]) {
+                const point = await page.waitForFunction(
+                    ({ axis, target, direction }) => {
+                        const b = window.entry().b;
+                        const { id, x, y } = b.mobs[0];
+                        if (((axis === 'x' ? x : y) - target) * direction >= 0)
+                            return { id, x, y, time: b.elapsed };
+                    },
+                    { axis, target, direction: Math.sign(to - from) },
+                );
+                samples.push(await point.jsonValue());
+            }
+            const [a, b] = samples;
+            assert.equal(a.id, b.id);
+            const speed = Math.hypot(b.x - a.x, b.y - a.y) / (b.time - a.time);
+            console.log('MAP-05', { samples, speed });
+            return { id: a.id, speed };
+        };
+        const before = mud && (await measure('x', 420, 555));
         await page.waitForFunction(() => window.entry().b.mobs.some((e) => e.x > 650));
         await shot('lap');
         if (mud) {
-            const firstId = await page.evaluate(() => window.entry().b.mobs[0].id);
+            const during = await measure('y', 265, 365);
+            assert.equal(during.id, before.id);
+            assert.ok(Math.abs(during.speed / before.speed - 0.75) < 1e-6);
+            assert.match(await labels(), /慢.*泥地减速 25%.*[1-9] 名敌军受影响/);
             for (const [name, inside] of [
                 ['mud', true],
                 ['clear', false],
@@ -63,9 +87,12 @@ module.exports = async function checkTwin(page) {
                 });
                 console.log(name, row);
                 assert.equal(row.mud, inside);
-                assert.equal(row.id, firstId);
+                assert.equal(row.id, before.id);
                 await shot(name);
             }
+            const after = await measure('x', 550, 430);
+            assert.equal(after.id, before.id);
+            assert.ok(Math.abs(after.speed / before.speed - 1) < 1e-6);
         }
         await page.waitForFunction(() => window.entry().b.mobs.some((e) => e.x < 220 && e.y > 390));
         await shot('exit');

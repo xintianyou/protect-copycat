@@ -69,7 +69,7 @@ export class Paint {
         this.shape(360, 445, 'avatar-fade', (g) => {
             for (let i = 0; i < 36; i++) {
                 g.fillColor = color(
-                    '#100d0a' +
+                    '#133a3c' +
                         Math.round(155 * (1 - i / 36) ** 2)
                             .toString(16)
                             .padStart(2, '0'),
@@ -80,6 +80,97 @@ export class Paint {
             }
         });
         return move;
+    }
+    profileIcons() {
+        this.shape(451, 758, 'profile-icons', (g) => {
+            g.lineCap = Graphics.LineCap.ROUND;
+            const path = (points: number[][], tint: string, width = 0) => {
+                g.moveTo(points[0][0], points[0][1]);
+                for (const [x, y] of points.slice(1)) g.lineTo(x, y);
+                if (width) {
+                    g.strokeColor = color(tint);
+                    g.lineWidth = width;
+                    g.stroke();
+                } else {
+                    g.close();
+                    g.fillColor = color(tint);
+                    g.fill();
+                }
+            };
+            path(
+                [
+                    [-8, -6],
+                    [9, 12],
+                ],
+                '#ebcd8d',
+                6,
+            );
+            path(
+                [
+                    [-13, -13],
+                    [-12, -6],
+                    [-6, -11],
+                ],
+                ivory,
+            );
+            path(
+                [
+                    [-4, -13],
+                    [12, -13],
+                ],
+                '#c5a572',
+                2,
+            );
+            for (const [r, tint] of [
+                [37, '#eac883'],
+                [34, '#744225'],
+                [31, '#b98143'],
+                [29, '#845230'],
+            ] as const) {
+                g.fillColor = color(tint);
+                g.roundRect(90 - r, -r, r * 2, r * 2, 10);
+                g.fill();
+            }
+            path(
+                [
+                    [65, 14],
+                    [90, 26],
+                    [115, 14],
+                    [90, 2],
+                ],
+                ivory,
+            );
+            path(
+                [
+                    [65, 14],
+                    [90, 2],
+                    [90, -22],
+                    [65, -9],
+                ],
+                '#edc690',
+            );
+            path(
+                [
+                    [115, 14],
+                    [90, 2],
+                    [90, -22],
+                    [115, -9],
+                ],
+                '#c3915c',
+            );
+            for (const [x, y] of [
+                [90, 14],
+                [72, 3],
+                [82, -7],
+                [97, -10],
+                [103, -1],
+                [109, 7],
+            ]) {
+                g.fillColor = color(x === 90 ? red : '#713b22');
+                g.ellipse(x, y, x === 90 ? 5 : 3, 3.5);
+                g.fill();
+            }
+        });
     }
     speaker(x: number, y: number, on: boolean) {
         this.shape(x, y, 'speaker' + on, (g) => {

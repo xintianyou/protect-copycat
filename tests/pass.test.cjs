@@ -168,7 +168,7 @@ test('PROD-01 首关和无尽从左下入口攻向右上寨门', () => {
             app.render();
             tap([609, 913]);
             app.render();
-            tap([360, 970]);
+            tap([360, 900]);
         }
         app.render();
         const b = app.b;

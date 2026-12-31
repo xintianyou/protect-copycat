@@ -3,15 +3,9 @@ import { DatabaseService } from '../database/database.module';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { SaveService } from '../save/save.service';
 import { randomInt } from 'node:crypto';
-const pick = (list: string | string[]) => list[randomInt(list.length)];
+import { nicknameAt, nicknameCount } from './nickname';
 function generate() {
-    return (
-        pick(['梁山', '水泊', '景阳冈', '东溪村', '浔阳江', '清风寨', '祝家庄', '野猪林']) +
-        pick('踏逐追凌破飞镇行') +
-        pick('风云月浪雪雷山江') +
-        pick(['客', '郎', '侠', '虎', '龙', '鹰', '豹', '蛟']) +
-        randomInt(10, 100)
-    );
+    return nicknameAt(randomInt(nicknameCount));
 }
 
 @Injectable()

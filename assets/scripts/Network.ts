@@ -1,6 +1,11 @@
 import type { Progress, Store } from './Progress';
 
-export const endpoints = { offline: '', local: 'http://127.0.0.1:8787', staging: '', production: '' };
+export const endpoints = {
+    offline: '',
+    local: 'http://127.0.0.1:8787',
+    staging: '',
+    production: 'https://protect-copycat.lfc.pub',
+};
 function inDevTools() {
     if (typeof wx === 'undefined') return false;
     try {
@@ -10,11 +15,21 @@ function inDevTools() {
     }
 }
 const simulator = inDevTools();
-export const environment: keyof typeof endpoints = simulator ? 'local' : 'offline';
+function resolveEnvironment(): keyof typeof endpoints {
+    if (typeof wx === 'undefined') return 'offline';
+    try {
+        if (simulator && wx.getStorageSync?.('liangshan.localApi') === true) return 'local';
+    } catch {
+        // Storage can be unavailable during startup.
+    }
+    return 'production';
+}
+export const environment = resolveEnvironment();
 export interface Receipt {
     id: string;
     level: string;
     cleared: number;
+    waves?: number;
     amount: number;
     balance: number;
     result: string;
@@ -26,6 +41,11 @@ export function validReceipt(r: Receipt) {
         /^[a-z0-9-]{12,80}$/.test(r.id) &&
         typeof r.level === 'string' &&
         /^[a-z0-9-]{1,80}$/.test(r.level) &&
+        (r.waves === undefined ||
+            (r.level === 'endless' &&
+                r.result === 'loss' &&
+                Number.isSafeInteger(r.waves) &&
+                r.waves >= 0)) &&
         ['win', 'loss'].includes(r.result) &&
         [r.amount, r.balance, r.cleared].every((n) => Number.isSafeInteger(n) && n >= 0)
     );
@@ -33,6 +53,7 @@ export function validReceipt(r: Receipt) {
 declare const wx:
     | undefined
     | {
+          getStorageSync?(key: string): unknown;
           getDeviceInfo?(): { platform: string };
           getSystemInfoSync?(): { platform: string };
           login(options: object): void;
@@ -79,13 +100,13 @@ export function request(base: string, row?: Receipt, timeout = 5000, token = '')
 type PublicProfile = { id: number; nickname: string; avatar: string; confirmed: number };
 type Standing = { place: number; nickname: string; avatar: string; score: number; mine: number };
 export type Rankings = { top: Standing[]; self: Standing | null };
-export function requestRank(a: Account) {
+export function requestRank(a: Account, endless: boolean) {
     return new Promise<Rankings>((resolve, reject) =>
         wx!.request({
             url: endpoints[environment] + '/v1/rank',
             method: 'POST',
             header: { Authorization: 'Bearer ' + a.token },
-            data: {},
+            data: endless ? { mode: 'endless' } : {},
             timeout: 8000,
             success: (r: any) =>
                 r.statusCode === 200 && Array.isArray(r.data?.top) ? resolve(r.data) : reject(r.statusCode),

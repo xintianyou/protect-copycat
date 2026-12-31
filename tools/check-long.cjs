@@ -17,7 +17,7 @@ module.exports = async function (page) {
     await page.reload();
     await boot();
     await tap(609, 913);
-    await start(970, 17);
+    await start(900, 17);
     const order = postOrder(new Battle(rules, 0, 0, Math.random, true).fieldMap, false);
     const stats = await page.evaluate(async (order) => {
         const a = window.entry(),

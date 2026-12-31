@@ -83,7 +83,7 @@ test('M5-01 home, pause, loss, retry and exit respect the first chapter gate and
             continue;
         }
         assert.equal(app.page, 'endlessPrep');
-        tap([360, 970]);
+        tap([360, 900]);
         app.render();
         const b = app.b;
         assert.ok(b.endless);
@@ -277,10 +277,10 @@ test('M5-01.1 无尽军师独立选择，按 ID 恢复，取消不覆盖出战�
     open(ui);
     assert.match(labels(), /随行军师 · 吴用/);
     for (const [i, adviser] of rules.advisers.entries()) {
-        tap([162 + 132 * i, 826]);
+        tap([162 + 132 * i, 716]);
         app.render();
         assert.ok(labels().includes('随行军师 · ' + adviser.name));
-        tap([360, 970]);
+        tap([360, 900]);
         assert.equal(app.b.adviser, i);
         assert.ok(app.b.endless);
         app.newGame();
@@ -289,8 +289,8 @@ test('M5-01.1 无尽军师独立选择，按 ID 恢复，取消不覆盖出战�
         open(ui);
         assert.equal(app.endlessAdviser, i);
     }
-    tap([162, 826]);
-    tap([360, 1081]);
+    tap([162, 716]);
+    tap([360, 1011]);
     assert.equal(app.page, 'home');
     const fresh = scene({ cleared: 6, guided: true });
     for (const [key, value] of ui.data) fresh.data.set(key, value);
@@ -299,4 +299,24 @@ test('M5-01.1 无尽军师独立选择，按 ID 恢复，取消不覆盖出战�
     fresh.app.store.setItem('ls.endless.adviser', 'removed');
     open(fresh);
     assert.equal(fresh.app.endlessAdviser, 0);
+});
+
+test('M5-01 endless panel and adviser row stay centred with asymmetric insets', () => {
+    for (const [width, height, top, bottom] of [
+        [320, 568, 0, 0],
+        [390, 844, 75, 34],
+    ]) {
+        const { app } = scene({ cleared: 6, guided: true }, rules, { width, height }, { top, bottom });
+        app.prepareEndless();
+        const art = {};
+        app.p.art = (name, x, y, w, h) => (art[name] = { y, h });
+        app.render();
+        const board = art['ui-campaign'];
+        const button = art['ui-dragon'];
+        assert.ok(Math.abs(height - app.offset.y + board.y * app.scale - height / 2) < 1);
+        const y = (prefix) => app.p.textPositions.find(({ s }) => s.startsWith(prefix)).y;
+        const above = y('随行军师') - 27 / 2 - (y('守住寨门') + 26 / 2);
+        const below = button.y - button.h / 2 - (y('吴用') + 29 + 51);
+        assert.ok(Math.abs(above - below) < 5, JSON.stringify({ above, below }));
+    }
 });

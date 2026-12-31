@@ -22,7 +22,8 @@ module.exports = async function (page) {
             const original = AudioBufferSourceNode.prototype[op];
             AudioBufferSourceNode.prototype[op] = function (...args) {
                 const result = original.apply(this, args);
-                window.trace.push([op, this.context.state, Math.round(this.buffer.duration * 1000)]);
+                const offset = Math.round((args[1] || 0) * 1000);
+                window.trace.push([op, this.context.state, Math.round(this.buffer.duration * 1000), offset]);
                 return result;
             };
         }
@@ -38,10 +39,23 @@ module.exports = async function (page) {
     await start(970, 50);
     await page.waitForTimeout(400);
     const menu = await trace();
-    assert.ok(
-        menu.some(([op]) => op === 'start'),
-        JSON.stringify(menu),
-    );
+    const starts = (rows, duration) => rows.filter(([op, , ms]) => op === 'start' && ms === duration);
+    assert.equal(starts(menu, 96000).length, 1, JSON.stringify(menu));
+    // Exercise both transitions with real AudioSources, without advancing the wave.
+    await page.evaluate(() => {
+        const app = window.entry();
+        app.b.mobs.push({ kind: 4 });
+        app.syncMusic();
+        app.syncMusic();
+        app.b.mobs.pop();
+        app.syncMusic();
+    });
+    await page.waitForTimeout(150);
+    const boss = await trace();
+    assert.equal(starts(boss, 32000).length, 1, JSON.stringify(boss));
+    const returned = starts(boss, 96000);
+    assert.equal(returned.length, 1, JSON.stringify(boss));
+    assert.ok(returned[0][3] > 0, JSON.stringify(boss));
     const burst = async () => {
         await page.evaluate(() => {
             const a = window.entry();
@@ -62,7 +76,7 @@ module.exports = async function (page) {
             if (hide) window.entry().sound('loss');
             return window.entry().hidden;
         }, hide);
-    await page.evaluate(() => window.entry().sound('win'));
+    await page.evaluate(() => window.entry().sound('drum'));
     await page.waitForTimeout(90);
     assert.equal(await lifecycle(true), true);
     await page.waitForTimeout(150);
@@ -80,8 +94,9 @@ module.exports = async function (page) {
             .filter(([op]) => op === 'start')
             .map(([, , ms]) => Math.round(ms / 1000))
             .sort((a, b) => a - b),
-        [8, 16],
+        [8, 96],
     );
+    assert.ok(starts(resumed, 96000)[0][3] > returned[0][3], JSON.stringify(resumed));
     const cues = {};
     for (const cue of ['recruit', 'deploy', 'merge', 'skill', 'drum', 'strike', 'hit', 'win', 'loss']) {
         await page.evaluate((name) => window.entry().sound(name), cue);
@@ -95,7 +110,10 @@ module.exports = async function (page) {
     }
     fs.writeFileSync(
         'logs/art03-sound.json',
-        JSON.stringify({ mutedAfterReload: true, menu, first, second, hidden, resumed, cues }, null, 2) +
-            '\n',
+        JSON.stringify(
+            { mutedAfterReload: true, menu, boss, first, second, hidden, resumed, cues },
+            null,
+            2,
+        ) + '\n',
     );
 };
