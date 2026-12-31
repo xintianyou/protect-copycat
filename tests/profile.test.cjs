@@ -1,6 +1,6 @@
 const test = require('node:test'),
     assert = require('node:assert/strict');
-const profile = require('../server/profile.cjs');
+const { ProfileService } = require('../server/dist/profile/profile.service');
 test('PROFILE-01 confirmed home editor scrolls, previews, cancels, retries and saves both fields', async (t) => {
     const { app, tap, touch, labels } = require('./scene.cjs').scene({ silver: 123 });
     const info = { id: 100001, nickname: '梁山踏浪客18', avatar: 'wu-song', confirmed: 1 };
@@ -75,17 +75,20 @@ test(
     'PROFILE-01/02 MySQL and HTTP: legacy, concurrent login, duplicate names, devices and ownership',
     { skip: process.env.NET_MYSQL !== '1' },
     async (t) => {
-        const db = require('../server/mysql.cjs')();
-        const sessions = require('../server/session.cjs')(async (code) => code);
-        let server = require('../server/receipts.cjs')(db, sessions);
-        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        const db = require('../server/dist/database/pool').pool();
+        const sessions = require('../server/dist/auth/sessions').sessions(async (code) => code);
+        let server = await require('../server/dist/main').createApp(db, sessions);
+        await server.listen(0, '127.0.0.1');
         t.after(() => server.close());
         async function post(path, data, account, status = 200) {
-            const r = await fetch('http://127.0.0.1:' + server.address().port + '/v1/' + path, {
-                method: 'POST',
-                headers: { authorization: 'Bearer ' + account?.token },
-                body: JSON.stringify(data),
-            });
+            const r = await fetch(
+                'http://127.0.0.1:' + server.getHttpServer().address().port + '/v1/' + path,
+                {
+                    method: 'POST',
+                    headers: { authorization: 'Bearer ' + account?.token },
+                    body: JSON.stringify(data),
+                },
+            );
             assert.equal(r.status, status);
             return r.json();
         }
@@ -101,9 +104,11 @@ test(
         assert.notEqual(first.id, b.profile.id);
         assert.equal(first.avatar, 'lu');
         let count = 0;
-        const changed = await profile(db, legacy.player, { rename: true }, () =>
-            ++count === 1 ? b.profile.nickname : '梁山' + code.slice(0, 12),
-        );
+        const changed = await server
+            .get(ProfileService)
+            .getOrUpdate(legacy.player, { rename: true }, () =>
+                ++count === 1 ? b.profile.nickname : '梁山' + code.slice(0, 12),
+            );
         assert.equal(count, 2);
         assert.equal(changed.id, first.id);
         await post('profile', { nickname: 'test' }, legacy, 400);
@@ -121,15 +126,17 @@ test(
         assert.deepEqual(await post('profile', {}, b), b.profile);
         assert.equal(updated.confirmed, 0);
         let tries = 0;
-        const draft = await profile(db, legacy.player, { preview: true }, () =>
-            ++tries === 1 ? b.profile.nickname : '水泊' + code.slice(0, 8),
-        );
+        const draft = await server
+            .get(ProfileService)
+            .getOrUpdate(legacy.player, { preview: true }, () =>
+                ++tries === 1 ? b.profile.nickname : '水泊' + code.slice(0, 8),
+            );
         assert.equal(tries, 2);
         assert.deepEqual((await post('login', { code })).profile, updated);
         const confirm = { avatar: 'lin', confirm: draft.nickname };
         await post('profile', { ...confirm, avatar: 'qin-ming' }, legacy, 400);
         await post('profile', { ...confirm, confirm: '不合法!' }, legacy, 400);
-        await profile(db, b.player, { rename: true }, () => draft.nickname);
+        await server.get(ProfileService).getOrUpdate(b.player, { rename: true }, () => draft.nickname);
         await post('profile', confirm, legacy, 409);
         assert.deepEqual(await post('profile', {}, legacy), updated);
         confirm.confirm = '寨主' + code.slice(0, 8);
@@ -139,12 +146,12 @@ test(
         assert.deepEqual((await post('login', { code })).profile, saved);
         assert.deepEqual(JSON.parse((await post('save', {}, legacy)).body), save);
         assert.equal((await post('profile', {}, b)).confirmed, 0);
-        await new Promise((resolve) => server.close(resolve));
-        server = require('../server/receipts.cjs')(
+        await server.close();
+        server = await require('../server/dist/main').createApp(
             undefined,
-            require('../server/session.cjs')(async (code) => code),
+            require('../server/dist/auth/sessions').sessions(async (code) => code),
         );
-        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        await server.listen(0, '127.0.0.1');
         await post('profile', {}, legacy, 401);
         assert.deepEqual((await post('login', { code })).profile, saved);
         const logged = await post('login', { code });

@@ -1,6 +1,6 @@
-const { randomBytes, createHash } = require('node:crypto');
+import { randomBytes, createHash } from 'node:crypto';
 
-async function exchange(code) {
+async function exchange(code: string) {
     const { WX_APPID: appid, WX_SECRET: secret } = process.env;
     if (!appid || !secret) throw Error('Missing WeChat configuration');
     const query = new URLSearchParams({ appid, secret, js_code: code, grant_type: 'authorization_code' });
@@ -14,8 +14,8 @@ async function exchange(code) {
     return appid + '/' + data.openid;
 }
 
-module.exports = function sessions(verify = exchange, now = Date.now) {
-    const active = new Map();
+export function sessions(verify = exchange, now = Date.now) {
+    const active = new Map<string, { player: string; until: number }>();
     function prune() {
         for (const [token, session] of active) {
             if (session.until > now()) break;
@@ -23,7 +23,7 @@ module.exports = function sessions(verify = exchange, now = Date.now) {
         }
     }
     return {
-        async login(code) {
+        async login(code: unknown) {
             if (typeof code !== 'string' || !code || code.length > 256) return;
             const identity = await verify(code);
             if (!identity) return;
@@ -33,9 +33,11 @@ module.exports = function sessions(verify = exchange, now = Date.now) {
             active.set(token, { player, until: now() + 7200000 });
             return { player, token };
         },
-        owner(header) {
+        owner(header?: string) {
             prune();
-            return active.get(/^Bearer ([a-f0-9]{64})$/.exec(header)?.[1])?.player;
+            return active.get(/^Bearer ([a-f0-9]{64})$/.exec(header ?? '')?.[1] ?? '')?.player;
         },
     };
-};
+}
+
+export type Sessions = ReturnType<typeof sessions>;

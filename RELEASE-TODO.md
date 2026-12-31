@@ -4,6 +4,12 @@
 
 **下一项 · [UX-03 新玩家试玩](RELEASE-TODO.md#ux-03)**　首发不接广告。上线后开通流量主并取得广告位 ID，再开展 [AD-01](RELEASE-TODO.md#ad-01)。BAL-01.1 待真人复测。
 
+**NET-01 · NestJS TypeScript 工程（2026-12-31）**　[源码](server/src)按六个业务模块拆分，替换旧 CJS 入口。独立目录执行 `npm run server` 安装、编译、迁移并启动成功，健康检查通过。临时 MySQL + HTTP 联测 13/13、接口边界 9/9、隔离模拟账号登录 HTTP 200。默认回归 450 通过、3 跳过、0 失败。微信和 Web 0.4.95 各通过 212 项资源检查。本机证据见 logs/ts-{start,db,contract,simulator,all,wx,web}.log。线上部署、真实微信登录与真机未测。下一项仍为 UX-03。
+
+**NET-01 · NestJS 部署（2026-12-31）**　[服务端](server/src/main.ts)迁至 NestJS 11，按 [README](README.md) 在独立目录执行 `npm run server`，安装 109 个生产包、建表、启动，回环 /health 返回 ok，重复迁移通过。临时 MySQL + HTTP 联测 13/13 通过（模拟微信身份），另测预检、异常请求、鉴权、负载上限等 9 项通过。默认全量回归 450 通过、3 跳过、0 失败。微信和 Web 0.4.95 各检查 212 项资源。本机证据见 logs/nest-{start,db,contract,final,wx,web}.log。线上部署、真实微信登录和真机未测。下一项仍为 UX-03。
+
+**NET-01 域名配置**　[反向代理](protect-copycat.lfc.pub.conf) 在本机 Nginx 1.28.0 使用临时证书通过 nginx -t，回环端口模拟上游实测 HTTP 308、六条 HTTPS 路由及 Authorization 透传，/.env 返回 404。微信和 Web 各通过 212 项资源检查。线上 DNS、证书、真实后端及真机待验，下一项仍为 UX-03。
+
 **私有仓库准备**　根目录 docs/ 仅本地保留，初始提交排除 2357 个文件，剩余 692 个文件约 21.7 MiB，可用 `git ls-tree -rl HEAD` 核对。临时 Git 仓库模拟首次提交，`git check-ignore --no-index` 验证本地环境文件、私钥及根目录和 server 下的 SQL 备份被排除，保留建表脚本。已脱敏[第 30 关日志](docs/prod/04-4/stage-30/results.log)中的两处 AppID。0.4.95 微信和 Web 各通过 212 项资源检查，本机构建记录在 logs/gitignore-wx.log 和 logs/gitignore-web.log。下一项仍为 UX-03。
 
 **微信启动首屏**　[构建脚本](tools/build.cjs)关闭 Cocos 标志与标语，核对引擎启动图时长为 0。模拟 WebGL 执行首屏启动、进度更新和结束，共绘制 5 帧，未请求图片。微信和 Web 重新构建各通过 212 项资源检查。微信真机冷启动待验，下一项仍为 UX-03。

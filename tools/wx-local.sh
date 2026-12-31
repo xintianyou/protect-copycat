@@ -17,10 +17,13 @@ for i in {1..60}; do
     mysql --no-defaults -uroot -S "$MYSQL_SOCKET" -e 'CREATE DATABASE IF NOT EXISTS simulator' 2>/dev/null && break
     sleep .5
 done
-node server/mysql.cjs
+npm --prefix server run build
+node server/dist/database/migrate.js
 node -e "
-const sessions = require('./server/session.cjs')(async code => code === 'local-simulator' ? 'simulator/player' : undefined);
-const app = require('./server/receipts.cjs')(undefined, sessions);
-app.on('request', (req,res) => res.on('finish', () => console.log(req.method,req.url.split('?')[0],res.statusCode)));
+const sessions = require('./server/dist/auth/sessions').sessions(async code => code === 'local-simulator' ? 'simulator/player' : undefined);
+(async () => {
+const app = await require('./server/dist/main').createApp(undefined, sessions);
+app.getHttpServer().on('request', (req,res) => res.on('finish', () => console.log(req.method,req.url.split('?')[0],res.statusCode)));
 app.listen(8787,'127.0.0.1',()=>console.log('模拟账号 http://127.0.0.1:8787'));
+})();
 "

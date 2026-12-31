@@ -4,15 +4,15 @@ const { Network } = require('../temp/test/Network.js');
 const { settleBattle, save, read } = require('../temp/test/Progress.js');
 const { scene } = require('./scene.cjs');
 const { rules } = require('./fixtures.cjs');
-const service = require('../server/receipts.cjs');
+const service = require('../server/dist/main').createApp;
 test('NET-01 offline start, battle disconnect, restart, lost acknowledgement and replay', async (t) => {
     const records = new Map();
     let now = 0;
-    const sessions = require('../server/session.cjs')(
+    const sessions = require('../server/dist/auth/sessions').sessions(
         async (code) => ({ first: 'a', again: 'a', other: 'b' })[code],
         () => now,
     );
-    const server = service(
+    const server = await service(
         process.env.NET_MYSQL === '1'
             ? undefined
             : {
@@ -33,27 +33,23 @@ test('NET-01 offline start, battle disconnect, restart, lost acknowledgement and
         sessions,
     );
     const http = process.env.NET_HTTP === '1';
-    if (http) await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    if (http) await server.listen(0, '127.0.0.1');
+    else await server.init();
     t.after(() => server.close());
-    const base = http ? 'http://127.0.0.1:' + server.address().port : 'mock';
+    const base = http ? await server.getUrl() : 'mock';
+    // Exercise the Nest router without binding a port in the default suite.
     const transport = http
         ? fetch
-        : (url, { method = 'GET', body, headers }) =>
+        : (url, { method = 'GET', body, headers = {} }) =>
               new Promise((resolve) => {
-                  const req = Object.assign(require('node:stream').Readable.from(body ? [body] : []), {
-                      url: url.slice(4),
-                      method,
-                      headers,
-                  });
-                  let status;
-                  server.emit('request', req, {
-                      writeHead(code) {
-                          status = code;
-                      },
-                      end(data) {
-                          resolve({ status, ok: status === 200, json: () => JSON.parse(data) });
-                      },
-                  });
+                  const { IncomingMessage, ServerResponse } = require('node:http');
+                  const req = new IncomingMessage(new (require('node:net').Socket)());
+                  Object.assign(req, { url: url.slice(base.length), method, headers });
+                  if (body) req.push(Buffer.from(body));
+                  req.push(null);
+                  const res = new ServerResponse(req);
+                  res.end = (data) => resolve(new Response(data, { status: res.statusCode }));
+                  server.getHttpServer().emit('request', req, res);
               });
     async function sign(code, status = 200) {
         const r = await transport(base + '/v1/login', { method: 'POST', body: JSON.stringify({ code }) });
@@ -262,7 +258,7 @@ test('AUTH-01 server exchanges the temporary code and keeps WeChat secrets out o
                     : { errcode: 40029 },
         };
     });
-    const sessions = require('../server/session.cjs')();
+    const sessions = require('../server/dist/auth/sessions').sessions();
     assert.equal(await sessions.login('bad'), undefined);
     const account = await sessions.login('good');
     assert.equal(sessions.owner('Bearer ' + account.token), account.player);

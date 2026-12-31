@@ -1,5 +1,17 @@
 # 寨主快摇人 · 微信小游戏
 
+**NestJS 11 + TypeScript 服务端**　使用 Node.js 22.9+ 和 MySQL 8，在 MySQL 中先创建空库或指定已有游戏库。首次部署在仓库根目录执行 `cp -n server/.env.example server/.env`，填好数据库连接、小游戏 WX_APPID 和 WX_SECRET，也可直接注入环境变量。升级前备份已有库。
+
+```sh
+npm run server
+```
+
+这条命令按 server/package-lock.json 安装服务端依赖（含 Nest CLI 和 TypeScript），将 [server/src](server/src) 编译到 server/dist，执行建表和旧玩家资料字段升级，然后前台启动。迁移账号需要建表和修改表权限。另开终端执行 `curl -fsS http://127.0.0.1:8787/health` 应返回 `{"ok":true}`。日常重启或进程管理器使用 `npm --prefix server start`，使用已编译产物，跳过安装、编译和迁移。会话保存在内存中，保持单实例，重启后需重新登录。精简部署保留根 package.json、server/ 和 assets/resources/levels.json 的相对路径，排行榜依赖该关卡表。修改 PORT 时同步更新 Nginx。
+
+开发入口为 [main.ts](server/src/main.ts)，由 [AppModule](server/src/app.module.ts) 组合 auth、profile、save、rank、settlements、health 六个模块，各自包含 Controller、Service 和 Module。database 管理连接池及迁移。首次运行后在根目录执行 `npm --prefix server run start:dev` 可监听源码变化，运行前先停掉同端口服务。单独编译用 `npm --prefix server run build`，根目录 `npm test` 也会先编译服务端。
+
+**后端反向代理**　[protect-copycat.lfc.pub.conf](protect-copycat.lfc.pub.conf) 由 Nginx 的 http 块加载，默认使用同机 127.0.0.1:8787 和 Let’s Encrypt 证书。首次签发可先仅加载 80 端口块，验证目录为 /var/www/letsencrypt。证书就绪后加载完整配置并执行 `nginx -t && nginx -s reload`。联调期间限制访问来源，公网开放前核验奖励。
+
 **首次克隆**　历史验收资料 `docs/` 仅在本地保留，文中的相关链接在新克隆中不可用。微信构建前在本机配置 `local/wechat.json` 或环境变量 `WECHAT_APPID`。数据库密码和微信密钥放在服务器环境变量或本地 `.env` 中。提交时保留 `server/schema.sql`、两份 npm 锁文件和 `assets` 下的 `.meta` 文件。数据库备份放在根目录 `backups/`。
 
 微信首屏保留加载进度条，隐藏 Cocos 标志和标语。请用 `npm run build:wx` 生成 `build/wechatgame-m5`，脚本会在 Creator 导出后应用并检查此设置。
@@ -479,6 +491,7 @@ ART-01～03 记录原型素材接入、动作时点和音效功能。首发范�
 
 ```sh
 npm ci
+npm --prefix server ci
 npm test
 npm run build:preview
 npm run build:wx

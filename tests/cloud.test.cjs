@@ -98,15 +98,15 @@ test(
     'SAVE-01 authenticated HTTP MySQL CAS, replay, mirror repair and double corruption',
     { skip: process.env.NET_MYSQL !== '1' || process.env.NET_HTTP !== '1' },
     async (t) => {
-        const db = require('../server/mysql.cjs')();
+        const db = require('../server/dist/database/pool').pool();
         const player = require('node:crypto').randomBytes(32).toString('hex');
-        const server = require('../server/receipts.cjs')(db, {
+        const server = await require('../server/dist/main').createApp(db, {
             owner: (h) => (h === 'Bearer test' ? player : null),
         });
-        await new Promise((r) => server.listen(0, '127.0.0.1', r));
+        await server.listen(0, '127.0.0.1');
         t.after(() => server.close());
         const post = (data, token = 'test') =>
-            fetch('http://127.0.0.1:' + server.address().port + '/v1/save', {
+            fetch('http://127.0.0.1:' + server.getHttpServer().address().port + '/v1/save', {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + token },
                 body: JSON.stringify(data),

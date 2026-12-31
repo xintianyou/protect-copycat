@@ -35,17 +35,20 @@ test(
     'RANK-01 isolated empty MySQL, authenticated ranking, deduplication, ties and privacy',
     { skip: process.env.RANK_TEST_DB !== '1' },
     async (t) => {
-        const db = require('../server/mysql.cjs')();
-        const sessions = require('../server/session.cjs')(async (code) => code);
-        let server = require('../server/receipts.cjs')(db, sessions);
-        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        const db = require('../server/dist/database/pool').pool();
+        const sessions = require('../server/dist/auth/sessions').sessions(async (code) => code);
+        let server = await require('../server/dist/main').createApp(db, sessions);
+        await server.listen(0, '127.0.0.1');
         t.after(() => server.close());
         async function post(path, data, account, status = 200) {
-            const r = await fetch('http://127.0.0.1:' + server.address().port + '/v1/' + path, {
-                method: 'POST',
-                headers: { authorization: 'Bearer ' + account?.token },
-                body: JSON.stringify(data),
-            });
+            const r = await fetch(
+                'http://127.0.0.1:' + server.getHttpServer().address().port + '/v1/' + path,
+                {
+                    method: 'POST',
+                    headers: { authorization: 'Bearer ' + account?.token },
+                    body: JSON.stringify(data),
+                },
+            );
             assert.equal(r.status, status);
             return r.json();
         }
