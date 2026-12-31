@@ -1,0 +1,42 @@
+{
+  "name": "liangshan-defense",
+  "version": "0.4.95",
+  "private": true,
+  "uuid": "a9ee202d-7d26-459e-b155-7de13a29ec35",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tests/tsconfig.json && node --test tests/*.test.cjs",
+    "compare:shock": "tsc -p tests/tsconfig.json && node tools/compare-shock.cjs",
+    "compare:endless": "tsc -p tests/tsconfig.json && node tools/compare-endless.cjs",
+    "compare:maps": "tsc -p tests/tsconfig.json && node tools/compare-maps.cjs",
+    "compare:ranges": "tsc -p tests/tsconfig.json && node tools/compare-ranges.cjs",
+    "compare:lineups": "tsc -p tests/tsconfig.json && node tools/compare-lineups.cjs",
+    "compare:siege": "tsc -p tests/tsconfig.json && node tools/compare-siege.cjs",
+    "compare:advisers": "tsc -p tests/tsconfig.json && node tools/compare-advisers.cjs",
+    "compare:burst": "tsc -p tests/tsconfig.json && node tools/compare-burst.cjs",
+    "compare:rally": "tsc -p tests/tsconfig.json && node tools/compare-rally.cjs",
+    "compare:haste": "tsc -p tests/tsconfig.json && node tools/compare-haste.cjs",
+    "compare:bonds": "tsc -p tests/tsconfig.json && node tools/compare-bonds.cjs",
+    "compare:growth": "tsc -p tests/tsconfig.json && node tools/compare-growth.cjs",
+    "compare:balance": "tsc -p tests/tsconfig.json && node tools/compare-balance.cjs",
+        "compare:campaign": "tsc -p tests/tsconfig.json && node tools/compare-campaign.cjs",
+    "measure:guide": "tsc -p tests/tsconfig.json && node tools/measure-guide.cjs",
+    "build:wx": "node tools/build.cjs wechatgame",
+    "build:preview": "node tools/build.cjs web-mobile",
+    "art": "node tools/art.cjs",
+    "check:scene": "tsc -p tests/tsconfig.json && node tools/check-scene.cjs",
+    "check:preview": "tsc -p tests/tsconfig.json && node tools/check-preview.cjs",
+    "format": "prettier --write 'assets/scripts/*.ts' 'tests/*.cjs' 'tools/*.cjs'",
+    "package:m3": "python3 tools/package-m2.py --m3",
+    "package:m2": "python3 tools/package-m2.py"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "playwright-core": "^1.51.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.6.3"
+  }
+}

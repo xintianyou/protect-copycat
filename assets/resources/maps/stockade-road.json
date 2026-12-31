@@ -1,0 +1,229 @@
+{
+    "mapId": "stockade-road",
+    "name": "连环寨",
+    "chapterId": 29,
+    "unlockCondition": "stage",
+    "backgroundRef": "linked-camp",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 864,
+        "height": 846
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 76,
+                "y": 425
+            },
+            {
+                "nodeId": "split",
+                "x": 177,
+                "y": 429,
+                "type": "line"
+            },
+            {
+                "nodeId": "west",
+                "x": 213,
+                "y": 337,
+                "type": "quadratic",
+                "control": {
+                    "x": 213,
+                    "y": 406
+                }
+            },
+            {
+                "nodeId": "northWest",
+                "x": 310,
+                "y": 228,
+                "type": "quadratic",
+                "control": {
+                    "x": 205,
+                    "y": 228
+                }
+            },
+            {
+                "nodeId": "north",
+                "x": 553,
+                "y": 228,
+                "type": "line"
+            },
+            {
+                "nodeId": "northEast",
+                "x": 652,
+                "y": 329,
+                "type": "quadratic",
+                "control": {
+                    "x": 658,
+                    "y": 228
+                }
+            },
+            {
+                "nodeId": "upperExit",
+                "x": 674,
+                "y": 411,
+                "type": "quadratic",
+                "control": {
+                    "x": 648,
+                    "y": 388
+                }
+            },
+            {
+                "nodeId": "join",
+                "x": 696,
+                "y": 428,
+                "type": "line"
+            },
+            {
+                "nodeId": "gate",
+                "x": 781,
+                "y": 423,
+                "type": "line"
+            }
+        ],
+        "branch": {
+            "fromNodeId": "split",
+            "toNodeId": "join",
+            "via": [
+                {
+                    "nodeId": "southWest",
+                    "x": 212,
+                    "y": 521,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 214,
+                        "y": 455
+                    }
+                },
+                {
+                    "nodeId": "lowerBend",
+                    "x": 310,
+                    "y": 623,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 203,
+                        "y": 623
+                    }
+                },
+                {
+                    "nodeId": "south",
+                    "x": 551,
+                    "y": 623,
+                    "type": "line"
+                },
+                {
+                    "nodeId": "southEast",
+                    "x": 652,
+                    "y": 530,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 652,
+                        "y": 623
+                    }
+                },
+                {
+                    "nodeId": "lowerExit",
+                    "x": 674,
+                    "y": 447,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 652,
+                        "y": 469
+                    }
+                }
+            ]
+        }
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 259,
+            "y": 102,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 432,
+            "y": 102,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 604,
+            "y": 102,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 331,
+            "y": 348,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 531,
+            "y": 348,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 331,
+            "y": 493,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 531,
+            "y": 493,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 259,
+            "y": 740,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 432,
+            "y": 740,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 604,
+            "y": 740,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "stockade-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields3"
+}

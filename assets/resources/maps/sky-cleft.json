@@ -1,0 +1,279 @@
+{
+    "mapId": "sky-cleft",
+    "name": "一线天",
+    "chapterId": 22,
+    "unlockCondition": "stage",
+    "backgroundRef": "slit",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 896,
+        "height": 896
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 81,
+                "y": 429
+            },
+            {
+                "nodeId": "split",
+                "x": 205,
+                "y": 429,
+                "type": "line"
+            },
+            {
+                "nodeId": "join",
+                "x": 670,
+                "y": 429,
+                "type": "line"
+            },
+            {
+                "nodeId": "stairs",
+                "x": 766,
+                "y": 479,
+                "type": "quadratic",
+                "control": {
+                    "x": 739,
+                    "y": 429
+                }
+            },
+            {
+                "nodeId": "east",
+                "x": 816,
+                "y": 594,
+                "type": "quadratic",
+                "control": {
+                    "x": 826,
+                    "y": 563
+                }
+            },
+            {
+                "nodeId": "descent",
+                "x": 787,
+                "y": 684,
+                "type": "quadratic",
+                "control": {
+                    "x": 808,
+                    "y": 644
+                }
+            },
+            {
+                "nodeId": "south",
+                "x": 660,
+                "y": 757,
+                "type": "quadratic",
+                "control": {
+                    "x": 753,
+                    "y": 757
+                }
+            },
+            {
+                "nodeId": "return",
+                "x": 224,
+                "y": 757,
+                "type": "line"
+            },
+            {
+                "nodeId": "gate",
+                "x": 128,
+                "y": 727,
+                "type": "quadratic",
+                "control": {
+                    "x": 162,
+                    "y": 757
+                }
+            }
+        ],
+        "branch": {
+            "fromNodeId": "split",
+            "toNodeId": "join",
+            "via": [
+                {
+                    "nodeId": "rise",
+                    "x": 273,
+                    "y": 340,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 267,
+                        "y": 409
+                    }
+                },
+                {
+                    "nodeId": "west",
+                    "x": 240,
+                    "y": 250,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 278,
+                        "y": 309
+                    }
+                },
+                {
+                    "nodeId": "steps",
+                    "x": 226,
+                    "y": 180,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 225,
+                        "y": 210
+                    }
+                },
+                {
+                    "nodeId": "rope",
+                    "x": 308,
+                    "y": 127,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 228,
+                        "y": 127
+                    }
+                },
+                {
+                    "nodeId": "span",
+                    "x": 412,
+                    "y": 141,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 349,
+                        "y": 141
+                    }
+                },
+                {
+                    "nodeId": "landing",
+                    "x": 520,
+                    "y": 127,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 473,
+                        "y": 141
+                    }
+                },
+                {
+                    "nodeId": "ridge",
+                    "x": 609,
+                    "y": 176,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 582,
+                        "y": 127
+                    }
+                },
+                {
+                    "nodeId": "turn",
+                    "x": 634,
+                    "y": 253,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 633,
+                        "y": 216
+                    }
+                },
+                {
+                    "nodeId": "bend",
+                    "x": 595,
+                    "y": 340,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 636,
+                        "y": 283
+                    }
+                },
+                {
+                    "nodeId": "foot",
+                    "x": 636,
+                    "y": 410,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 599,
+                        "y": 387
+                    }
+                }
+            ]
+        }
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 134,
+            "y": 125,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 102,
+            "y": 281,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 353,
+            "y": 257,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 518,
+            "y": 258,
+            "radius": 38,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 730,
+            "y": 179,
+            "radius": 38,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 817,
+            "y": 377,
+            "radius": 38,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 696,
+            "y": 582,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 453,
+            "y": 604,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 282,
+            "y": 571,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "cleft-defense",
+    "heroRadius": 46,
+    "backgroundBundle": "battlefields2"
+}

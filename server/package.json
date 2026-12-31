@@ -1,0 +1,7 @@
+{
+    "name": "liangshan-receipts",
+    "private": true,
+    "dependencies": {
+        "mysql2": "^3.27.0"
+    }
+}

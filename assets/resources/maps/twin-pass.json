@@ -1,0 +1,82 @@
+{
+    "mapId": "twin-pass",
+    "name": "双溪口",
+    "chapterId": 5,
+    "unlockCondition": "stage",
+    "backgroundRef": "streams",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "west0",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "west0", "x": 64, "y": 70 },
+            { "nodeId": "west1", "x": 210, "y": 70, "type": "line" },
+            { "nodeId": "west2", "x": 270, "y": 130, "type": "quadratic", "control": { "x": 270, "y": 70 } },
+            { "nodeId": "west3", "x": 270, "y": 300, "type": "line" },
+            { "nodeId": "west4", "x": 210, "y": 360, "type": "quadratic", "control": { "x": 270, "y": 360 } },
+            { "nodeId": "west5", "x": 124, "y": 360, "type": "line" },
+            { "nodeId": "west6", "x": 64, "y": 420, "type": "quadratic", "control": { "x": 64, "y": 360 } },
+            { "nodeId": "west7", "x": 64, "y": 590, "type": "line" },
+            { "nodeId": "west8", "x": 124, "y": 650, "type": "quadratic", "control": { "x": 64, "y": 650 } },
+            { "nodeId": "gate", "x": 380, "y": 650, "type": "line" }
+        ],
+        "additionalRoutes": [
+            {
+                "entranceNodeId": "east0",
+                "nodes": [
+                    { "nodeId": "east0", "x": 696, "y": 100 },
+                    { "nodeId": "east1", "x": 550, "y": 100, "type": "line" },
+                    {
+                        "nodeId": "east2",
+                        "x": 490,
+                        "y": 160,
+                        "type": "quadratic",
+                        "control": { "x": 490, "y": 100 }
+                    },
+                    { "nodeId": "east3", "x": 490, "y": 300, "type": "line" },
+                    {
+                        "nodeId": "east4",
+                        "x": 550,
+                        "y": 360,
+                        "type": "quadratic",
+                        "control": { "x": 490, "y": 360 }
+                    },
+                    { "nodeId": "east5", "x": 636, "y": 360, "type": "line" },
+                    {
+                        "nodeId": "east6",
+                        "x": 696,
+                        "y": 420,
+                        "type": "quadratic",
+                        "control": { "x": 696, "y": 360 }
+                    },
+                    { "nodeId": "east7", "x": 696, "y": 590, "type": "line" },
+                    {
+                        "nodeId": "east8",
+                        "x": 636,
+                        "y": 650,
+                        "type": "quadratic",
+                        "control": { "x": 696, "y": 650 }
+                    },
+                    { "nodeId": "gate", "x": 380, "y": 650, "type": "line" }
+                ]
+            }
+        ]
+    },
+    "slots": [
+        { "slotId": "cross", "x": 380, "y": 225, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "gate-watch", "x": 380, "y": 520, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "west-bank", "x": 165, "y": 216, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "east-bank", "x": 595, "y": 230, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "saddle", "x": 380, "y": 365, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "west-bend", "x": 177, "y": 510, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "east-bend", "x": 583, "y": 510, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "north", "x": 380, "y": 92, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "west-watch", "x": 62, "y": 216, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "east-watch", "x": 698, "y": 230, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "west-wall", "x": 278, "y": 520, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "east-wall", "x": 482, "y": 520, "radius": 47, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": []
+}

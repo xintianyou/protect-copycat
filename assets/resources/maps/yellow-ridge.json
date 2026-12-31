@@ -1,0 +1,37 @@
+{
+    "mapId": "yellow-ridge",
+    "name": "黄泥冈",
+    "chapterId": 2,
+    "unlockCondition": "stage",
+    "backgroundRef": "ridge",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 116,
+        "nodes": [
+            { "nodeId": "entry", "x": 580, "y": 88 },
+            { "nodeId": "east", "x": 580, "y": 450, "type": "line" },
+            { "nodeId": "bend", "x": 380, "y": 668, "type": "quadratic", "control": { "x": 580, "y": 668 } },
+            { "nodeId": "west", "x": 180, "y": 450, "type": "quadratic", "control": { "x": 180, "y": 668 } },
+            { "nodeId": "gate", "x": 180, "y": 88, "type": "line" }
+        ]
+    },
+    "slots": [
+        { "slotId": "east-ledge", "x": 454, "y": 285, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "bend", "x": 380, "y": 552, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "west-turn", "x": 294, "y": 437, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "east-watch", "x": 467, "y": 135, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "west-ledge", "x": 306, "y": 285, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "east-turn", "x": 466, "y": 437, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "gate-watch", "x": 293, "y": 135, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "east-pine", "x": 699, "y": 202, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "east-slope", "x": 695, "y": 424, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "east-rock", "x": 647, "y": 650, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "west-rock", "x": 113, "y": 650, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "west-slope", "x": 65, "y": 424, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "west-pine", "x": 61, "y": 202, "radius": 47, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": []
+}

@@ -1,0 +1,65 @@
+
+#///////////////////////////
+# Cocos Creator Project
+#///////////////////////////
+
+/library/
+/temp/
+/local/
+/build/
+/profiles/
+/native/engine/android/**/*/assets
+
+#//////////////////////////
+# NPM
+#//////////////////////////
+node_modules/
+
+#//////////////////////////
+# VSCode
+#//////////////////////////
+.vscode/
+
+#//////////////////////////
+# WebStorm
+#//////////////////////////
+.idea/
+/logs/
+
+/settings/v2/packages/information.json
+
+# Local product specifications contain the project AppID
+/梁山守寨-微信小游戏开发需求-*.md
+
+# Local credentials and deployment settings
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+project.private.config.json
+.my.cnf
+
+# Local database exports (keep server/schema.sql)
+/backups/
+/*.sql
+/server/*.sql
+!/server/schema.sql
+*.sql.gz
+*.sql.bak
+*.dump
+
+# OS, Python and npm caches
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+npm-debug.log*
+
+# Local development and acceptance records
+/docs/

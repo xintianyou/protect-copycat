@@ -1,0 +1,235 @@
+{
+    "mapId": "eagle-rock",
+    "name": "鹰嘴岩",
+    "chapterId": 21,
+    "unlockCondition": "stage",
+    "backgroundRef": "eagle",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 768,
+        "height": 768
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 694,
+                "y": 121
+            },
+            {
+                "nodeId": "north",
+                "x": 171,
+                "y": 122,
+                "type": "line"
+            },
+            {
+                "nodeId": "west",
+                "x": 96,
+                "y": 194,
+                "type": "quadratic",
+                "control": {
+                    "x": 96,
+                    "y": 122
+                }
+            },
+            {
+                "nodeId": "bend",
+                "x": 96,
+                "y": 487,
+                "type": "line"
+            },
+            {
+                "nodeId": "foot",
+                "x": 181,
+                "y": 500,
+                "type": "quadratic",
+                "control": {
+                    "x": 96,
+                    "y": 575
+                }
+            },
+            {
+                "nodeId": "rise",
+                "x": 258,
+                "y": 413,
+                "type": "line"
+            },
+            {
+                "nodeId": "crest",
+                "x": 384,
+                "y": 351,
+                "type": "quadratic",
+                "control": {
+                    "x": 323,
+                    "y": 351
+                }
+            },
+            {
+                "nodeId": "descent",
+                "x": 506,
+                "y": 410,
+                "type": "quadratic",
+                "control": {
+                    "x": 447,
+                    "y": 351
+                }
+            },
+            {
+                "nodeId": "east",
+                "x": 592,
+                "y": 523,
+                "type": "line"
+            },
+            {
+                "nodeId": "curve",
+                "x": 665,
+                "y": 616,
+                "type": "quadratic",
+                "control": {
+                    "x": 665,
+                    "y": 565
+                }
+            },
+            {
+                "nodeId": "south",
+                "x": 600,
+                "y": 672,
+                "type": "quadratic",
+                "control": {
+                    "x": 665,
+                    "y": 672
+                }
+            },
+            {
+                "nodeId": "return",
+                "x": 438,
+                "y": 672,
+                "type": "line"
+            },
+            {
+                "nodeId": "steps",
+                "x": 389,
+                "y": 630,
+                "type": "quadratic",
+                "control": {
+                    "x": 389,
+                    "y": 672
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 389,
+                "y": 591,
+                "type": "line"
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 205,
+            "y": 216,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 316,
+            "y": 223,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 425,
+            "y": 227,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 610,
+            "y": 214,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 206,
+            "y": 318,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 523,
+            "y": 305,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 623,
+            "y": 404,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 710,
+            "y": 479,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 273,
+            "y": 557,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 62,
+            "y": 622,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 163,
+            "y": 620,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-12",
+            "x": 282,
+            "y": 686,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "eagle-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields2"
+}

@@ -1,0 +1,46 @@
+{
+    "mapId": "lake-pass",
+    "name": "水泊险渡",
+    "chapterId": 7,
+    "unlockCondition": "stage",
+    "backgroundRef": "ferry",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "entry", "x": 58, "y": 96 },
+            { "nodeId": "bank", "x": 150, "y": 132, "type": "quadratic", "control": { "x": 90, "y": 132 } },
+            { "nodeId": "watch", "x": 592, "y": 118, "type": "line" },
+            { "nodeId": "east", "x": 703, "y": 237, "type": "quadratic", "control": { "x": 703, "y": 107 } },
+            {
+                "nodeId": "bridge",
+                "x": 616,
+                "y": 361,
+                "type": "quadratic",
+                "control": { "x": 703, "y": 361 }
+            },
+            { "nodeId": "west", "x": 126, "y": 361, "type": "line" },
+            { "nodeId": "reed", "x": 58, "y": 478, "type": "quadratic", "control": { "x": 57, "y": 361 } },
+            { "nodeId": "bend", "x": 184, "y": 650, "type": "quadratic", "control": { "x": 57, "y": 650 } },
+            { "nodeId": "approach", "x": 580, "y": 654, "type": "line" },
+            { "nodeId": "gate", "x": 621, "y": 616, "type": "quadratic", "control": { "x": 621, "y": 654 } }
+        ]
+    },
+    "slots": [
+        { "slotId": "north-1", "x": 181, "y": 241, "radius": 44, "zone": "front", "enabled": true },
+        { "slotId": "north-2", "x": 279, "y": 241, "radius": 44, "zone": "front", "enabled": true },
+        { "slotId": "north-3", "x": 375, "y": 241, "radius": 44, "zone": "front", "enabled": true },
+        { "slotId": "north-4", "x": 474, "y": 241, "radius": 44, "zone": "front", "enabled": true },
+        { "slotId": "north-5", "x": 573, "y": 241, "radius": 44, "zone": "middle", "enabled": true },
+        { "slotId": "south-1", "x": 199, "y": 501, "radius": 44, "zone": "middle", "enabled": true },
+        { "slotId": "south-2", "x": 299, "y": 501, "radius": 44, "zone": "middle", "enabled": true },
+        { "slotId": "south-3", "x": 397, "y": 501, "radius": 44, "zone": "rear", "enabled": true },
+        { "slotId": "south-4", "x": 497, "y": 501, "radius": 44, "zone": "rear", "enabled": true },
+        { "slotId": "south-5", "x": 595, "y": 501, "radius": 44, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "lake-crossing"
+}

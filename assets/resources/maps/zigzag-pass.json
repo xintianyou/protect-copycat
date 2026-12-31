@@ -1,0 +1,38 @@
+{
+    "mapId": "zigzag-pass",
+    "name": "折箭岭",
+    "chapterId": 6,
+    "unlockCondition": "stage",
+    "backgroundRef": "ridge",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 116,
+        "nodes": [
+            { "nodeId": "entry", "x": 575, "y": 126 },
+            { "nodeId": "upper", "x": 200, "y": 126, "type": "line" },
+            { "nodeId": "descent", "x": 166, "y": 224, "type": "quadratic", "control": { "x": 24, "y": 126 } },
+            { "nodeId": "foot", "x": 594, "y": 520, "type": "line" },
+            { "nodeId": "lower", "x": 560, "y": 618, "type": "quadratic", "control": { "x": 736, "y": 618 } },
+            { "nodeId": "gate", "x": 185, "y": 618, "type": "line" }
+        ]
+    },
+    "slots": [
+        { "slotId": "entry-watch", "x": 630, "y": 244, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "upper-elbow", "x": 390, "y": 244, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "lower-elbow", "x": 370, "y": 500, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "high-bank", "x": 530, "y": 342, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "gate-watch", "x": 130, "y": 500, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "upper-line", "x": 500, "y": 244, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "low-bank", "x": 230, "y": 402, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "lower-line", "x": 260, "y": 500, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "west-rock", "x": 65, "y": 286, "radius": 47, "zone": "front", "enabled": true },
+        { "slotId": "east-rock", "x": 695, "y": 458, "radius": 47, "zone": "rear", "enabled": true },
+        { "slotId": "east-pine", "x": 637, "y": 365, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "west-pine", "x": 123, "y": 379, "radius": 47, "zone": "middle", "enabled": true },
+        { "slotId": "upper-cliff", "x": 698, "y": 110, "radius": 47, "zone": "front", "enabled": true }
+    ],
+    "specialRules": []
+}

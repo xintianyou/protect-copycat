@@ -1,0 +1,252 @@
+{
+    "mapId": "bamboo-trail",
+    "name": "青竹径",
+    "chapterId": 13,
+    "unlockCondition": "stage",
+    "backgroundRef": "bamboo",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 98,
+                "y": 673
+            },
+            {
+                "nodeId": "flags",
+                "x": 253,
+                "y": 647,
+                "type": "quadratic",
+                "control": {
+                    "x": 179,
+                    "y": 643
+                }
+            },
+            {
+                "nodeId": "lower",
+                "x": 411,
+                "y": 649,
+                "type": "quadratic",
+                "control": {
+                    "x": 352,
+                    "y": 652
+                }
+            },
+            {
+                "nodeId": "east",
+                "x": 605,
+                "y": 600,
+                "type": "quadratic",
+                "control": {
+                    "x": 543,
+                    "y": 646
+                }
+            },
+            {
+                "nodeId": "bend",
+                "x": 657,
+                "y": 520,
+                "type": "quadratic",
+                "control": {
+                    "x": 657,
+                    "y": 564
+                }
+            },
+            {
+                "nodeId": "pine",
+                "x": 565,
+                "y": 442,
+                "type": "quadratic",
+                "control": {
+                    "x": 657,
+                    "y": 455
+                }
+            },
+            {
+                "nodeId": "middle",
+                "x": 400,
+                "y": 393,
+                "type": "quadratic",
+                "control": {
+                    "x": 465,
+                    "y": 430
+                }
+            },
+            {
+                "nodeId": "slope",
+                "x": 233,
+                "y": 341,
+                "type": "quadratic",
+                "control": {
+                    "x": 311,
+                    "y": 347
+                }
+            },
+            {
+                "nodeId": "west",
+                "x": 118,
+                "y": 249,
+                "type": "quadratic",
+                "control": {
+                    "x": 118,
+                    "y": 329
+                }
+            },
+            {
+                "nodeId": "rise",
+                "x": 208,
+                "y": 140,
+                "type": "quadratic",
+                "control": {
+                    "x": 118,
+                    "y": 184
+                }
+            },
+            {
+                "nodeId": "upper",
+                "x": 339,
+                "y": 118,
+                "type": "quadratic",
+                "control": {
+                    "x": 260,
+                    "y": 116
+                }
+            },
+            {
+                "nodeId": "crest",
+                "x": 476,
+                "y": 172,
+                "type": "quadratic",
+                "control": {
+                    "x": 433,
+                    "y": 115
+                }
+            },
+            {
+                "nodeId": "grove",
+                "x": 581,
+                "y": 237,
+                "type": "quadratic",
+                "control": {
+                    "x": 533,
+                    "y": 241
+                }
+            },
+            {
+                "nodeId": "turn",
+                "x": 662,
+                "y": 192,
+                "type": "quadratic",
+                "control": {
+                    "x": 632,
+                    "y": 235
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 681,
+                "y": 155,
+                "type": "quadratic",
+                "control": {
+                    "x": 677,
+                    "y": 171
+                }
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 107,
+            "y": 534,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 303,
+            "y": 534,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 500,
+            "y": 534,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 697,
+            "y": 669,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 651,
+            "y": 351,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 61,
+            "y": 390,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 62,
+            "y": 119,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 259,
+            "y": 235,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 413,
+            "y": 270,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 569,
+            "y": 113,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "bamboo-defense",
+    "heroRadius": 39
+}

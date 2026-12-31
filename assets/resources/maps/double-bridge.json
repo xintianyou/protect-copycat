@@ -1,0 +1,105 @@
+{
+    "mapId": "double-bridge",
+    "name": "双桥锁江",
+    "chapterId": 10,
+    "unlockCondition": "stage",
+    "backgroundRef": "bridges",
+    "heroRadius": 39,
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "entry", "x": 380, "y": 688 },
+            { "nodeId": "split", "x": 380, "y": 614, "type": "line" },
+            {
+                "nodeId": "westFork",
+                "x": 300,
+                "y": 582,
+                "type": "quadratic",
+                "control": { "x": 354, "y": 582 }
+            },
+            { "nodeId": "westBank", "x": 207, "y": 582, "type": "line" },
+            {
+                "nodeId": "westSouth",
+                "x": 84,
+                "y": 473,
+                "type": "quadratic",
+                "control": { "x": 84, "y": 582 }
+            },
+            { "nodeId": "westNorth", "x": 84, "y": 323, "type": "line" },
+            {
+                "nodeId": "westBend",
+                "x": 205,
+                "y": 222,
+                "type": "quadratic",
+                "control": { "x": 84, "y": 222 }
+            },
+            { "nodeId": "westWillow", "x": 296, "y": 222, "type": "line" },
+            {
+                "nodeId": "westApproach",
+                "x": 369,
+                "y": 192,
+                "type": "quadratic",
+                "control": { "x": 349, "y": 222 }
+            },
+            { "nodeId": "join", "x": 380, "y": 176, "type": "line" },
+            { "nodeId": "gate", "x": 380, "y": 105, "type": "line" }
+        ],
+        "branch": {
+            "fromNodeId": "split",
+            "toNodeId": "join",
+            "via": [
+                {
+                    "nodeId": "eastFork",
+                    "x": 460,
+                    "y": 582,
+                    "type": "quadratic",
+                    "control": { "x": 406, "y": 582 }
+                },
+                { "nodeId": "eastBank", "x": 553, "y": 582, "type": "line" },
+                {
+                    "nodeId": "eastSouth",
+                    "x": 676,
+                    "y": 473,
+                    "type": "quadratic",
+                    "control": { "x": 676, "y": 582 }
+                },
+                { "nodeId": "eastNorth", "x": 676, "y": 323, "type": "line" },
+                {
+                    "nodeId": "eastBend",
+                    "x": 555,
+                    "y": 222,
+                    "type": "quadratic",
+                    "control": { "x": 676, "y": 222 }
+                },
+                { "nodeId": "eastWillow", "x": 464, "y": 222, "type": "line" },
+                {
+                    "nodeId": "eastApproach",
+                    "x": 391,
+                    "y": 192,
+                    "type": "quadratic",
+                    "control": { "x": 411, "y": 222 }
+                }
+            ]
+        }
+    },
+    "slots": [
+        { "slotId": "gate-west", "x": 269, "y": 126, "radius": 39, "zone": "rear", "enabled": true },
+        { "slotId": "gate-east", "x": 494, "y": 126, "radius": 39, "zone": "rear", "enabled": true },
+        { "slotId": "entry-west", "x": 265, "y": 662, "radius": 24, "zone": "front", "enabled": true },
+        { "slotId": "entry-east", "x": 495, "y": 662, "radius": 24, "zone": "front", "enabled": true },
+        { "slotId": "isle-west", "x": 206, "y": 344, "radius": 39, "zone": "middle", "enabled": true },
+        { "slotId": "isle-east", "x": 555, "y": 348, "radius": 39, "zone": "middle", "enabled": true },
+        { "slotId": "isle-north", "x": 366, "y": 342, "radius": 39, "zone": "middle", "enabled": true },
+        { "slotId": "isle-sw", "x": 206, "y": 445, "radius": 39, "zone": "middle", "enabled": true },
+        { "slotId": "isle-south", "x": 435, "y": 446, "radius": 39, "zone": "middle", "enabled": true },
+        { "slotId": "west", "x": 74, "y": 147, "radius": 39, "zone": "rear", "enabled": true },
+        { "slotId": "east", "x": 698, "y": 152, "radius": 39, "zone": "rear", "enabled": true },
+        { "slotId": "south-east", "x": 698, "y": 626, "radius": 32, "zone": "front", "enabled": true }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "bridge-defense"
+}

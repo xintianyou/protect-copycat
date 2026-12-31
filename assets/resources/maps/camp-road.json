@@ -1,0 +1,221 @@
+{
+    "mapId": "camp-road",
+    "name": "辕门道",
+    "chapterId": 25,
+    "unlockCondition": "stage",
+    "backgroundRef": "camp",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 864,
+        "height": 846
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 98,
+                "y": 154
+            },
+            {
+                "nodeId": "camp",
+                "x": 205,
+                "y": 183,
+                "type": "quadratic",
+                "control": {
+                    "x": 138,
+                    "y": 183
+                }
+            },
+            {
+                "nodeId": "north",
+                "x": 389,
+                "y": 179,
+                "type": "line"
+            },
+            {
+                "nodeId": "bend",
+                "x": 503,
+                "y": 296,
+                "type": "quadratic",
+                "control": {
+                    "x": 503,
+                    "y": 176
+                }
+            },
+            {
+                "nodeId": "turn",
+                "x": 382,
+                "y": 442,
+                "type": "quadratic",
+                "control": {
+                    "x": 510,
+                    "y": 447
+                }
+            },
+            {
+                "nodeId": "center",
+                "x": 317,
+                "y": 441,
+                "type": "line"
+            },
+            {
+                "nodeId": "west",
+                "x": 209,
+                "y": 558,
+                "type": "quadratic",
+                "control": {
+                    "x": 201,
+                    "y": 439
+                }
+            },
+            {
+                "nodeId": "foot",
+                "x": 212,
+                "y": 622,
+                "type": "line"
+            },
+            {
+                "nodeId": "south",
+                "x": 333,
+                "y": 727,
+                "type": "quadratic",
+                "control": {
+                    "x": 213,
+                    "y": 732
+                }
+            },
+            {
+                "nodeId": "yard",
+                "x": 646,
+                "y": 717,
+                "type": "line"
+            },
+            {
+                "nodeId": "east",
+                "x": 763,
+                "y": 606,
+                "type": "quadratic",
+                "control": {
+                    "x": 774,
+                    "y": 721
+                }
+            },
+            {
+                "nodeId": "wall",
+                "x": 765,
+                "y": 264,
+                "type": "line"
+            },
+            {
+                "nodeId": "gate",
+                "x": 761,
+                "y": 175,
+                "type": "quadratic",
+                "control": {
+                    "x": 739,
+                    "y": 212
+                }
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 154,
+            "y": 304,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 370,
+            "y": 304,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 571,
+            "y": 110,
+            "radius": 35,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 632,
+            "y": 398,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 571,
+            "y": 496,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 339,
+            "y": 577,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 85,
+            "y": 520,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 107,
+            "y": 735,
+            "radius": 35,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 487,
+            "y": 594,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 641,
+            "y": 594,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 641,
+            "y": 202,
+            "radius": 35,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "camp-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields2"
+}

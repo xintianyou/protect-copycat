@@ -1,0 +1,214 @@
+{
+    "mapId": "fork-pass",
+    "name": "分马岭",
+    "chapterId": 4,
+    "unlockCondition": "stage",
+    "backgroundRef": "crossroads",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 380,
+                "y": 60
+            },
+            {
+                "nodeId": "split",
+                "x": 380,
+                "y": 190,
+                "type": "line"
+            },
+            {
+                "nodeId": "west1",
+                "x": 124,
+                "y": 190,
+                "type": "line"
+            },
+            {
+                "nodeId": "west2",
+                "x": 64,
+                "y": 250,
+                "type": "quadratic",
+                "control": {
+                    "x": 64,
+                    "y": 190
+                }
+            },
+            {
+                "nodeId": "west3",
+                "x": 64,
+                "y": 455,
+                "type": "line"
+            },
+            {
+                "nodeId": "west4",
+                "x": 124,
+                "y": 515,
+                "type": "quadratic",
+                "control": {
+                    "x": 64,
+                    "y": 515
+                }
+            },
+            {
+                "nodeId": "join",
+                "x": 380,
+                "y": 515,
+                "type": "line"
+            },
+            {
+                "nodeId": "gate",
+                "x": 380,
+                "y": 680,
+                "type": "line"
+            }
+        ],
+        "branch": {
+            "fromNodeId": "split",
+            "toNodeId": "join",
+            "via": [
+                {
+                    "nodeId": "east1",
+                    "x": 580,
+                    "y": 190,
+                    "type": "line"
+                },
+                {
+                    "nodeId": "east2",
+                    "x": 640,
+                    "y": 250,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 640,
+                        "y": 190
+                    }
+                },
+                {
+                    "nodeId": "east3",
+                    "x": 640,
+                    "y": 455,
+                    "type": "line"
+                },
+                {
+                    "nodeId": "east4",
+                    "x": 580,
+                    "y": 515,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 640,
+                        "y": 515
+                    }
+                }
+            ]
+        }
+    },
+    "slots": [
+        {
+            "slotId": "fork",
+            "x": 380,
+            "y": 296,
+            "radius": 47,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "join",
+            "x": 380,
+            "y": 409,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "west",
+            "x": 170,
+            "y": 296,
+            "radius": 47,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "east",
+            "x": 534,
+            "y": 409,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "west-low",
+            "x": 170,
+            "y": 409,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "east-high",
+            "x": 534,
+            "y": 296,
+            "radius": 47,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "nw",
+            "x": 180,
+            "y": 82,
+            "radius": 47,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "ne",
+            "x": 580,
+            "y": 82,
+            "radius": 47,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "sw",
+            "x": 155,
+            "y": 625,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "se",
+            "x": 605,
+            "y": 625,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "gate-left",
+            "x": 272,
+            "y": 625,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "gate-right",
+            "x": 488,
+            "y": 625,
+            "radius": 47,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": []
+}

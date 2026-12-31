@@ -1,0 +1,241 @@
+{
+    "mapId": "maple-hollow",
+    "name": "落叶坳",
+    "chapterId": 16,
+    "unlockCondition": "stage",
+    "backgroundRef": "maple",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 684,
+                "y": 89
+            },
+            {
+                "nodeId": "ridge",
+                "x": 481,
+                "y": 89,
+                "type": "line"
+            },
+            {
+                "nodeId": "north",
+                "x": 379,
+                "y": 185,
+                "type": "quadratic",
+                "control": {
+                    "x": 379,
+                    "y": 89
+                }
+            },
+            {
+                "nodeId": "pine",
+                "x": 379,
+                "y": 282,
+                "type": "line"
+            },
+            {
+                "nodeId": "join",
+                "x": 300,
+                "y": 357,
+                "type": "quadratic",
+                "control": {
+                    "x": 379,
+                    "y": 357
+                }
+            },
+            {
+                "nodeId": "west",
+                "x": 196,
+                "y": 357,
+                "type": "line"
+            },
+            {
+                "nodeId": "bend",
+                "x": 96,
+                "y": 265,
+                "type": "quadratic",
+                "control": {
+                    "x": 96,
+                    "y": 357
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 96,
+                "y": 167,
+                "type": "line"
+            }
+        ],
+        "additionalRoutes": [
+            {
+                "entranceNodeId": "southEntry",
+                "nodes": [
+                    {
+                        "nodeId": "southEntry",
+                        "x": 684,
+                        "y": 660
+                    },
+                    {
+                        "nodeId": "slope",
+                        "x": 481,
+                        "y": 660,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "south",
+                        "x": 379,
+                        "y": 568,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 379,
+                            "y": 660
+                        }
+                    },
+                    {
+                        "nodeId": "rock",
+                        "x": 379,
+                        "y": 435,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "join",
+                        "x": 300,
+                        "y": 357,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 379,
+                            "y": 357
+                        }
+                    },
+                    {
+                        "nodeId": "west",
+                        "x": 196,
+                        "y": 357,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "bend",
+                        "x": 96,
+                        "y": 265,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 96,
+                            "y": 357
+                        }
+                    },
+                    {
+                        "nodeId": "gate",
+                        "x": 96,
+                        "y": 167,
+                        "type": "line"
+                    }
+                ]
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 665,
+            "y": 200,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 489,
+            "y": 194,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 665,
+            "y": 547,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 489,
+            "y": 555,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 278,
+            "y": 94,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 489,
+            "y": 372,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 285,
+            "y": 671,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 265,
+            "y": 569,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 271,
+            "y": 467,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 204,
+            "y": 235,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 68,
+            "y": 440,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "maple-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields2"
+}

@@ -1,0 +1,52 @@
+{
+    "mapId": "reed-cove",
+    "name": "芦花汊",
+    "chapterId": 11,
+    "unlockCondition": "stage",
+    "backgroundRef": "cove",
+    "heroRadius": 39,
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "entry", "x": 80, "y": 122 },
+            { "nodeId": "flags", "x": 135, "y": 152, "type": "quadratic", "control": { "x": 95, "y": 152 } },
+            { "nodeId": "north", "x": 274, "y": 152, "type": "line" },
+            { "nodeId": "bend", "x": 470, "y": 225, "type": "quadratic", "control": { "x": 368, "y": 152 } },
+            { "nodeId": "east", "x": 563, "y": 291, "type": "line" },
+            {
+                "nodeId": "willow",
+                "x": 639,
+                "y": 427,
+                "type": "quadratic",
+                "control": { "x": 639, "y": 339 }
+            },
+            { "nodeId": "bank", "x": 639, "y": 563, "type": "line" },
+            { "nodeId": "south", "x": 535, "y": 650, "type": "quadratic", "control": { "x": 639, "y": 650 } },
+            { "nodeId": "west", "x": 206, "y": 650, "type": "line" },
+            { "nodeId": "tower", "x": 110, "y": 561, "type": "quadratic", "control": { "x": 110, "y": 650 } },
+            { "nodeId": "reeds", "x": 110, "y": 461, "type": "line" },
+            { "nodeId": "inlet", "x": 201, "y": 385, "type": "quadratic", "control": { "x": 110, "y": 385 } },
+            { "nodeId": "isle", "x": 326, "y": 385, "type": "line" },
+            { "nodeId": "door", "x": 379, "y": 350, "type": "quadratic", "control": { "x": 379, "y": 385 } },
+            { "nodeId": "gate", "x": 379, "y": 335, "type": "line" }
+        ]
+    },
+    "slots": [
+        { "slotId": "post-1", "x": 271, "y": 269, "radius": 38, "zone": "rear", "enabled": true },
+        { "slotId": "post-2", "x": 109, "y": 269, "radius": 38, "zone": "rear", "enabled": true },
+        { "slotId": "post-3", "x": 481, "y": 99, "radius": 38, "zone": "front", "enabled": true },
+        { "slotId": "post-4", "x": 597, "y": 173, "radius": 38, "zone": "front", "enabled": true },
+        { "slotId": "post-5", "x": 699, "y": 261, "radius": 38, "zone": "front", "enabled": true },
+        { "slotId": "post-6", "x": 529, "y": 540, "radius": 38, "zone": "middle", "enabled": true },
+        { "slotId": "post-7", "x": 373, "y": 540, "radius": 38, "zone": "middle", "enabled": true },
+        { "slotId": "post-8", "x": 217, "y": 540, "radius": 38, "zone": "middle", "enabled": true },
+        { "slotId": "post-9", "x": 434, "y": 458, "radius": 38, "zone": "rear", "enabled": true },
+        { "slotId": "post-10", "x": 488, "y": 371, "radius": 38, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "cove-defense"
+}

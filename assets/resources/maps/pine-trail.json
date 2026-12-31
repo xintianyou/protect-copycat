@@ -1,0 +1,233 @@
+{
+    "mapId": "pine-trail",
+    "name": "隐松栈",
+    "chapterId": 17,
+    "unlockCondition": "stage",
+    "backgroundRef": "pine",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 640,
+                "y": 658
+            },
+            {
+                "nodeId": "foot",
+                "x": 206,
+                "y": 658,
+                "type": "line"
+            },
+            {
+                "nodeId": "west",
+                "x": 93,
+                "y": 553,
+                "type": "quadratic",
+                "control": {
+                    "x": 93,
+                    "y": 658
+                }
+            },
+            {
+                "nodeId": "rock",
+                "x": 93,
+                "y": 513,
+                "type": "line"
+            },
+            {
+                "nodeId": "ledge",
+                "x": 196,
+                "y": 413,
+                "type": "quadratic",
+                "control": {
+                    "x": 93,
+                    "y": 413
+                }
+            },
+            {
+                "nodeId": "turn",
+                "x": 230,
+                "y": 413,
+                "type": "line"
+            },
+            {
+                "nodeId": "cliff",
+                "x": 330,
+                "y": 313,
+                "type": "quadratic",
+                "control": {
+                    "x": 330,
+                    "y": 413
+                }
+            },
+            {
+                "nodeId": "slope",
+                "x": 330,
+                "y": 268,
+                "type": "line"
+            },
+            {
+                "nodeId": "north",
+                "x": 431,
+                "y": 171,
+                "type": "quadratic",
+                "control": {
+                    "x": 330,
+                    "y": 171
+                }
+            },
+            {
+                "nodeId": "ridge",
+                "x": 565,
+                "y": 171,
+                "type": "line"
+            },
+            {
+                "nodeId": "east",
+                "x": 670,
+                "y": 271,
+                "type": "quadratic",
+                "control": {
+                    "x": 670,
+                    "y": 171
+                }
+            },
+            {
+                "nodeId": "fence",
+                "x": 670,
+                "y": 347,
+                "type": "line"
+            },
+            {
+                "nodeId": "hook",
+                "x": 604,
+                "y": 421,
+                "type": "quadratic",
+                "control": {
+                    "x": 670,
+                    "y": 421
+                }
+            },
+            {
+                "nodeId": "stockade",
+                "x": 542,
+                "y": 358,
+                "type": "quadratic",
+                "control": {
+                    "x": 542,
+                    "y": 421
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 542,
+                "y": 332,
+                "type": "line"
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 698,
+            "y": 512,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 597,
+            "y": 540,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 495,
+            "y": 540,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 394,
+            "y": 548,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 209,
+            "y": 536,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 61,
+            "y": 330,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 217,
+            "y": 295,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 230,
+            "y": 182,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 305,
+            "y": 93,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 691,
+            "y": 93,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 433,
+            "y": 372,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "pine-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields2"
+}

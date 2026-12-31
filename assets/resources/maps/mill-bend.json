@@ -1,0 +1,41 @@
+{
+    "mapId": "mill-bend",
+    "name": "水车湾",
+    "chapterId": 8,
+    "unlockCondition": "stage",
+    "backgroundRef": "mill",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "entry", "x": 76, "y": 687 },
+            { "nodeId": "west", "x": 76, "y": 195, "type": "line" },
+            { "nodeId": "flags", "x": 175, "y": 100, "type": "quadratic", "control": { "x": 76, "y": 100 } },
+            { "nodeId": "pine", "x": 253, "y": 100, "type": "line" },
+            { "nodeId": "falls", "x": 364, "y": 218, "type": "quadratic", "control": { "x": 364, "y": 100 } },
+            { "nodeId": "bridge", "x": 365, "y": 388, "type": "line" },
+            { "nodeId": "reeds", "x": 365, "y": 577, "type": "line" },
+            { "nodeId": "south", "x": 465, "y": 683, "type": "quadratic", "control": { "x": 365, "y": 683 } },
+            { "nodeId": "bank", "x": 519, "y": 683, "type": "line" },
+            { "nodeId": "turn", "x": 674, "y": 540, "type": "quadratic", "control": { "x": 674, "y": 683 } },
+            { "nodeId": "gate", "x": 674, "y": 254, "type": "line" }
+        ]
+    },
+    "slots": [
+        { "slotId": "west-1", "x": 226, "y": 576, "radius": 43, "zone": "front", "enabled": true },
+        { "slotId": "west-2", "x": 226, "y": 482, "radius": 43, "zone": "front", "enabled": true },
+        { "slotId": "west-3", "x": 226, "y": 394, "radius": 43, "zone": "front", "enabled": true },
+        { "slotId": "west-4", "x": 226, "y": 306, "radius": 43, "zone": "middle", "enabled": true },
+        { "slotId": "west-5", "x": 226, "y": 216, "radius": 43, "zone": "middle", "enabled": true },
+        { "slotId": "east-1", "x": 510, "y": 179, "radius": 43, "zone": "middle", "enabled": true },
+        { "slotId": "east-2", "x": 510, "y": 270, "radius": 43, "zone": "rear", "enabled": true },
+        { "slotId": "east-3", "x": 510, "y": 363, "radius": 43, "zone": "rear", "enabled": true },
+        { "slotId": "east-4", "x": 510, "y": 453, "radius": 43, "zone": "rear", "enabled": true },
+        { "slotId": "east-5", "x": 510, "y": 545, "radius": 43, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "watermill"
+}

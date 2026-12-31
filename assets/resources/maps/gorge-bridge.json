@@ -1,0 +1,296 @@
+{
+    "mapId": "gorge-bridge",
+    "name": "猿啼涧",
+    "chapterId": 15,
+    "unlockCondition": "stage",
+    "backgroundRef": "gorge",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 58,
+                "y": 105
+            },
+            {
+                "nodeId": "flags",
+                "x": 91,
+                "y": 202,
+                "type": "quadratic",
+                "control": {
+                    "x": 86,
+                    "y": 155
+                }
+            },
+            {
+                "nodeId": "west",
+                "x": 66,
+                "y": 318,
+                "type": "quadratic",
+                "control": {
+                    "x": 94,
+                    "y": 236
+                }
+            },
+            {
+                "nodeId": "rock",
+                "x": 97,
+                "y": 429,
+                "type": "quadratic",
+                "control": {
+                    "x": 60,
+                    "y": 356
+                }
+            },
+            {
+                "nodeId": "bank",
+                "x": 62,
+                "y": 554,
+                "type": "quadratic",
+                "control": {
+                    "x": 62,
+                    "y": 518
+                }
+            },
+            {
+                "nodeId": "south",
+                "x": 169,
+                "y": 652,
+                "type": "quadratic",
+                "control": {
+                    "x": 62,
+                    "y": 647
+                }
+            },
+            {
+                "nodeId": "bend",
+                "x": 303,
+                "y": 611,
+                "type": "quadratic",
+                "control": {
+                    "x": 260,
+                    "y": 652
+                }
+            },
+            {
+                "nodeId": "foot",
+                "x": 327,
+                "y": 514,
+                "type": "quadratic",
+                "control": {
+                    "x": 327,
+                    "y": 583
+                }
+            },
+            {
+                "nodeId": "bridge",
+                "type": "line",
+                "x": 327,
+                "y": 306
+            },
+            {
+                "nodeId": "falls",
+                "x": 316,
+                "y": 197,
+                "type": "quadratic",
+                "control": {
+                    "x": 313,
+                    "y": 244
+                }
+            },
+            {
+                "nodeId": "rise",
+                "x": 435,
+                "y": 88,
+                "type": "quadratic",
+                "control": {
+                    "x": 319,
+                    "y": 88
+                }
+            },
+            {
+                "nodeId": "crest",
+                "x": 569,
+                "y": 205,
+                "type": "quadratic",
+                "control": {
+                    "x": 568,
+                    "y": 89
+                }
+            },
+            {
+                "nodeId": "east",
+                "x": 543,
+                "y": 386,
+                "type": "quadratic",
+                "control": {
+                    "x": 573,
+                    "y": 296
+                }
+            },
+            {
+                "nodeId": "pine",
+                "x": 571,
+                "y": 488,
+                "type": "quadratic",
+                "control": {
+                    "x": 541,
+                    "y": 410
+                }
+            },
+            {
+                "nodeId": "loop",
+                "x": 562,
+                "y": 561,
+                "type": "quadratic",
+                "control": {
+                    "x": 562,
+                    "y": 530
+                }
+            },
+            {
+                "nodeId": "valley",
+                "x": 622,
+                "y": 638,
+                "type": "quadratic",
+                "control": {
+                    "x": 561,
+                    "y": 638
+                }
+            },
+            {
+                "nodeId": "turn",
+                "x": 686,
+                "y": 579,
+                "type": "quadratic",
+                "control": {
+                    "x": 691,
+                    "y": 638
+                }
+            },
+            {
+                "nodeId": "door",
+                "x": 666,
+                "y": 524,
+                "type": "quadratic",
+                "control": {
+                    "x": 683,
+                    "y": 557
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 684,
+                "y": 458,
+                "type": "quadratic",
+                "control": {
+                    "x": 655,
+                    "y": 499
+                }
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 183,
+            "y": 155,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 190,
+            "y": 337,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 197,
+            "y": 534,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 434,
+            "y": 580,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 455,
+            "y": 466,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 455,
+            "y": 337,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 434,
+            "y": 209,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 664,
+            "y": 94,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 679,
+            "y": 242,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 394,
+            "y": 684,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 496,
+            "y": 684,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "gorge-defense",
+    "heroRadius": 39
+}

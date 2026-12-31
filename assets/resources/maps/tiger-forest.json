@@ -1,0 +1,251 @@
+{
+    "mapId": "tiger-forest",
+    "name": "伏虎林",
+    "chapterId": 18,
+    "unlockCondition": "stage",
+    "backgroundRef": "tiger",
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 744
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 71,
+                "y": 670
+            },
+            {
+                "nodeId": "flags",
+                "x": 71,
+                "y": 618,
+                "type": "line"
+            },
+            {
+                "nodeId": "foot",
+                "x": 157,
+                "y": 539,
+                "type": "quadratic",
+                "control": {
+                    "x": 71,
+                    "y": 539
+                }
+            },
+            {
+                "nodeId": "split",
+                "x": 215,
+                "y": 518,
+                "type": "quadratic",
+                "control": {
+                    "x": 199,
+                    "y": 539
+                }
+            },
+            {
+                "nodeId": "west",
+                "x": 215,
+                "y": 302,
+                "type": "line"
+            },
+            {
+                "nodeId": "north",
+                "x": 319,
+                "y": 214,
+                "type": "quadratic",
+                "control": {
+                    "x": 215,
+                    "y": 214
+                }
+            },
+            {
+                "nodeId": "bridge",
+                "x": 465,
+                "y": 214,
+                "type": "line"
+            },
+            {
+                "nodeId": "merge",
+                "x": 533,
+                "y": 217,
+                "type": "line"
+            },
+            {
+                "nodeId": "bank",
+                "x": 608,
+                "y": 207,
+                "type": "line"
+            },
+            {
+                "nodeId": "turn",
+                "x": 681,
+                "y": 162,
+                "type": "quadratic",
+                "control": {
+                    "x": 681,
+                    "y": 204
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 681,
+                "y": 125,
+                "type": "line"
+            }
+        ],
+        "branch": {
+            "fromNodeId": "split",
+            "toNodeId": "merge",
+            "via": [
+                {
+                    "nodeId": "south",
+                    "x": 310,
+                    "y": 547,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 237,
+                        "y": 547
+                    }
+                },
+                {
+                    "nodeId": "planks",
+                    "x": 434,
+                    "y": 547,
+                    "type": "line"
+                },
+                {
+                    "nodeId": "east",
+                    "x": 533,
+                    "y": 449,
+                    "type": "quadratic",
+                    "control": {
+                        "x": 533,
+                        "y": 547
+                    }
+                },
+                {
+                    "nodeId": "rise",
+                    "x": 533,
+                    "y": 280,
+                    "type": "line"
+                }
+            ]
+        }
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 189,
+            "y": 648,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 304,
+            "y": 657,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 421,
+            "y": 657,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 103,
+            "y": 425,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 326,
+            "y": 432,
+            "radius": 42,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 610,
+            "y": 561,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 103,
+            "y": 291,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 645,
+            "y": 445,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 421,
+            "y": 323,
+            "radius": 42,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-10",
+            "x": 645,
+            "y": 323,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-11",
+            "x": 155,
+            "y": 168,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-12",
+            "x": 346,
+            "y": 101,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-13",
+            "x": 570,
+            "y": 107,
+            "radius": 42,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "tiger-defense",
+    "heroRadius": 39,
+    "backgroundBundle": "battlefields2"
+}

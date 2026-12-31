@@ -1,0 +1,47 @@
+{
+    "mapId": "reed-marsh",
+    "name": "芦苇荡",
+    "chapterId": 9,
+    "unlockCondition": "stage",
+    "backgroundRef": "reeds",
+    "artRefs": { "gate": "stockade", "slot": "outpost" },
+    "size": { "width": 760, "height": 744 },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            { "nodeId": "entry", "x": 90, "y": 69 },
+            { "nodeId": "flags", "x": 149, "y": 88, "type": "quadratic", "control": { "x": 111, "y": 90 } },
+            { "nodeId": "north", "x": 594, "y": 84, "type": "line" },
+            { "nodeId": "east", "x": 694, "y": 185, "type": "quadratic", "control": { "x": 694, "y": 82 } },
+            { "nodeId": "willow", "x": 694, "y": 565, "type": "line" },
+            { "nodeId": "south", "x": 579, "y": 668, "type": "quadratic", "control": { "x": 694, "y": 668 } },
+            { "nodeId": "bank", "x": 163, "y": 671, "type": "line" },
+            { "nodeId": "west", "x": 65, "y": 566, "type": "quadratic", "control": { "x": 65, "y": 671 } },
+            { "nodeId": "tower", "x": 65, "y": 432, "type": "line" },
+            { "nodeId": "bridge", "x": 183, "y": 323, "type": "quadratic", "control": { "x": 65, "y": 323 } },
+            { "nodeId": "fork", "x": 307, "y": 323, "type": "line" },
+            { "nodeId": "inlet", "x": 398, "y": 393, "type": "quadratic", "control": { "x": 395, "y": 323 } },
+            { "nodeId": "pool", "x": 479, "y": 459, "type": "quadratic", "control": { "x": 401, "y": 459 } },
+            { "nodeId": "door", "x": 565, "y": 384, "type": "quadratic", "control": { "x": 565, "y": 459 } },
+            { "nodeId": "gate", "x": 565, "y": 352, "type": "line" }
+        ]
+    },
+    "slots": [
+        { "slotId": "front-1", "x": 175, "y": 194, "radius": 40, "zone": "front", "enabled": true },
+        { "slotId": "front-2", "x": 275, "y": 194, "radius": 40, "zone": "front", "enabled": true },
+        { "slotId": "front-3", "x": 376, "y": 194, "radius": 40, "zone": "front", "enabled": true },
+        { "slotId": "front-4", "x": 477, "y": 194, "radius": 40, "zone": "front", "enabled": true },
+        { "slotId": "front-5", "x": 577, "y": 194, "radius": 40, "zone": "front", "enabled": true },
+        { "slotId": "middle-1", "x": 577, "y": 557, "radius": 40, "zone": "middle", "enabled": true },
+        { "slotId": "middle-2", "x": 477, "y": 557, "radius": 40, "zone": "middle", "enabled": true },
+        { "slotId": "middle-3", "x": 376, "y": 557, "radius": 40, "zone": "middle", "enabled": true },
+        { "slotId": "middle-4", "x": 275, "y": 557, "radius": 40, "zone": "middle", "enabled": true },
+        { "slotId": "middle-5", "x": 175, "y": 557, "radius": 40, "zone": "middle", "enabled": true },
+        { "slotId": "rear-1", "x": 180, "y": 436, "radius": 40, "zone": "rear", "enabled": true },
+        { "slotId": "rear-2", "x": 281, "y": 436, "radius": 40, "zone": "rear", "enabled": true }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "reed-defense"
+}

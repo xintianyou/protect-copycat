@@ -1,0 +1,2 @@
+{"compilerOptions":{"strict":true,"target":"ES2020","module":"CommonJS","outDir":"../temp/test","types":[]},
+"include":["../assets/scripts/Battle.ts","../assets/scripts/Progress.ts","../assets/scripts/Trial.ts","../assets/scripts/Cloud.ts"]}

@@ -1,0 +1,276 @@
+{
+    "mapId": "dragon-sluice",
+    "name": "蛟龙闸",
+    "chapterId": 12,
+    "unlockCondition": "stage",
+    "backgroundRef": "sluice",
+    "heroRadius": 39,
+    "artRefs": {
+        "gate": "stockade",
+        "slot": "outpost"
+    },
+    "size": {
+        "width": 760,
+        "height": 760
+    },
+    "entranceNodeId": "entry",
+    "gateNodeId": "gate",
+    "path": {
+        "width": 112,
+        "nodes": [
+            {
+                "nodeId": "entry",
+                "x": 61,
+                "y": 97
+            },
+            {
+                "nodeId": "bank",
+                "x": 195,
+                "y": 97,
+                "type": "line"
+            },
+            {
+                "nodeId": "turn",
+                "x": 283,
+                "y": 186,
+                "type": "quadratic",
+                "control": {
+                    "x": 283,
+                    "y": 97
+                }
+            },
+            {
+                "nodeId": "bend",
+                "x": 283,
+                "y": 275,
+                "type": "line"
+            },
+            {
+                "nodeId": "fork",
+                "x": 333,
+                "y": 341,
+                "type": "quadratic",
+                "control": {
+                    "x": 283,
+                    "y": 335
+                }
+            },
+            {
+                "nodeId": "join",
+                "x": 380,
+                "y": 400,
+                "type": "quadratic",
+                "control": {
+                    "x": 380,
+                    "y": 348
+                }
+            },
+            {
+                "nodeId": "south",
+                "x": 380,
+                "y": 558,
+                "type": "line"
+            },
+            {
+                "nodeId": "west",
+                "x": 463,
+                "y": 641,
+                "type": "quadratic",
+                "control": {
+                    "x": 380,
+                    "y": 641
+                }
+            },
+            {
+                "nodeId": "bridge",
+                "x": 589,
+                "y": 641,
+                "type": "line"
+            },
+            {
+                "nodeId": "east",
+                "x": 669,
+                "y": 558,
+                "type": "quadratic",
+                "control": {
+                    "x": 669,
+                    "y": 641
+                }
+            },
+            {
+                "nodeId": "gate",
+                "x": 669,
+                "y": 323,
+                "type": "line"
+            }
+        ],
+        "additionalRoutes": [
+            {
+                "entranceNodeId": "eastEntry",
+                "nodes": [
+                    {
+                        "nodeId": "eastEntry",
+                        "x": 699,
+                        "y": 97
+                    },
+                    {
+                        "nodeId": "bank",
+                        "x": 565,
+                        "y": 97,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "turn",
+                        "x": 477,
+                        "y": 186,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 477,
+                            "y": 97
+                        }
+                    },
+                    {
+                        "nodeId": "bend",
+                        "x": 477,
+                        "y": 275,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "fork",
+                        "x": 427,
+                        "y": 341,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 477,
+                            "y": 335
+                        }
+                    },
+                    {
+                        "nodeId": "join",
+                        "x": 380,
+                        "y": 400,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 380,
+                            "y": 348
+                        }
+                    },
+                    {
+                        "nodeId": "south",
+                        "x": 380,
+                        "y": 558,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "west",
+                        "x": 463,
+                        "y": 641,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 380,
+                            "y": 641
+                        }
+                    },
+                    {
+                        "nodeId": "bridge",
+                        "x": 589,
+                        "y": 641,
+                        "type": "line"
+                    },
+                    {
+                        "nodeId": "east",
+                        "x": 669,
+                        "y": 558,
+                        "type": "quadratic",
+                        "control": {
+                            "x": 669,
+                            "y": 641
+                        }
+                    },
+                    {
+                        "nodeId": "gate",
+                        "x": 669,
+                        "y": 323,
+                        "type": "line"
+                    }
+                ]
+            }
+        ]
+    },
+    "slots": [
+        {
+            "slotId": "post-1",
+            "x": 61,
+            "y": 213,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-2",
+            "x": 177,
+            "y": 199,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-3",
+            "x": 380,
+            "y": 111,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-4",
+            "x": 177,
+            "y": 335,
+            "radius": 38,
+            "zone": "front",
+            "enabled": true
+        },
+        {
+            "slotId": "post-5",
+            "x": 271,
+            "y": 437,
+            "radius": 38,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-6",
+            "x": 265,
+            "y": 560,
+            "radius": 38,
+            "zone": "middle",
+            "enabled": true
+        },
+        {
+            "slotId": "post-7",
+            "x": 299,
+            "y": 674,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-8",
+            "x": 502,
+            "y": 532,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        },
+        {
+            "slotId": "post-9",
+            "x": 563,
+            "y": 371,
+            "radius": 38,
+            "zone": "rear",
+            "enabled": true
+        }
+    ],
+    "specialRules": [],
+    "exclusiveStageId": "sluice-defense"
+}

@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict');
+const { levelPoint } = require('../tests/fixtures.cjs');
+module.exports = async function (page) {
+    const { boot, resize, tap, waitPage, start, shot } = await require('./preview-touch.cjs')(page, 'fix-02');
+    await boot();
+    await resize(320, 568);
+    await tap(360, 1082);
+    await waitPage('levels');
+    await tap(...levelPoint(0));
+    await start(970, 50);
+    const speed = () => page.evaluate(() => window.entry().flow.speed);
+    assert.equal(await speed(), 1);
+    await tap(514, 32);
+    assert.equal(await speed(), 2);
+    await tap(514, 32);
+    assert.equal(await speed(), 3);
+    await shot('speed');
+    await tap(643, 32);
+    assert.ok(await page.evaluate(() => window.entry().b.paused));
+    await tap(360, 742);
+    assert.equal(await speed(), 3);
+    await tap(514, 32);
+    assert.equal(await speed(), 1);
+    console.log('320x568 speed 1 -> 2 -> 3 -> pause -> resume 3 -> 1');
+};
