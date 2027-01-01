@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>战斗与经济配置 · 寨主快摇人</title>
+    <title>运营后台 · 寨主快摇人</title>
     <style>
         body {
             margin: auto;
@@ -87,18 +87,122 @@
             justify-content: space-between;
             align-items: center;
         }
+        body {
+            background: #f3f6fa;
+            color: #183048;
+            padding: 3vw 4vw;
+        }
+        h1 {
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+        header,
+        section {
+            box-shadow: 0 5px 24px #18304809;
+            border: 1px solid #dfe7ee;
+            padding: 24px;
+        }
+        header:has(#login:not([hidden])) {
+            max-width: 360px;
+            margin: 10vh auto;
+        }
+        #login input,
+        #login button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 6px 0 18px;
+            padding: 12px;
+        }
+        nav {
+            display: flex;
+            gap: 4px;
+            background: #142e45;
+            padding: 8px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            overflow: auto;
+        }
+        nav button {
+            white-space: nowrap;
+            background: transparent;
+            border: none;
+            color: #cfdeea;
+        }
+        nav button.active,
+        button:hover {
+            background: #087e71;
+            color: white;
+        }
+        p,
+        small {
+            color: #546a7c;
+        }
+        #matches button {
+            background: white;
+            color: #14695c;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 14px;
+            margin: 0;
+            border: 0;
+            border-bottom: 1px solid #e7edf2;
+        }
+        #matches button:hover,
+        #matches button.active {
+            background: #e5f6f1;
+        }
+        #ledger:not(:empty),
+        #summary:not(:empty) {
+            background: #eff6f4;
+            padding: 16px;
+            border-radius: 10px;
+        }
+        #rollback {
+            background: #a84336;
+        }
+        #exit {
+            float: right;
+            margin: 0;
+        }
+        #player {
+            width: min(60%, 420px);
+        }
+        td,
+        th {
+            padding: 10px;
+        }
     </style>
-    <h1>寨主快摇人 / 战斗与经济配置</h1>
+    <h1>寨主快摇人 · 运营后台</h1>
     <output id="msg"></output>
     <header>
-        <span id="login"
-            ><input type="password" id="key" placeholder="管理员密钥" /><button id="enter">登录</button></span
-        >
-        <span id="user"></span><button hidden id="exit">退出</button>
+        <div id="login">
+            <h2>管理员登录</h2>
+            <label for="account">账号</label
+            ><input id="account" autocomplete="username" placeholder="使用旧密钥时留空" />
+            <label for="key">密码</label
+            ><input
+                type="password"
+                id="key"
+                autocomplete="current-password"
+                placeholder="请输入密码或旧密钥"
+            />
+            <button id="enter">登录</button>
+            <small>登录有效期 30 分钟，离开时请退出。</small>
+        </div>
+        <span id="user"></span><button hidden id="exit">退出登录</button>
     </header>
     <main hidden id="desk">
-        <section>
-            <button id="reload">读取线上配置</button> <b id="version"></b>
+        <b id="version"></b>
+        <nav>
+            <button data-tab="people">玩家查询</button><button data-tab="daily">运营统计</button
+            ><button data-tab="config">战斗与经济</button><button data-tab="release">版本发布</button>
+        </nav>
+        <section id="config" hidden>
+            <h3>调整游戏参数</h3>
+            <p>选关预览 → 修改参数或银两奖励 → 在页底保存草稿。保存后可在版本发布页检查改动。</p>
+            <button id="reload">读取线上配置</button>
             <div id="editor" hidden>
                 <h3>倍率预览 · 一级好汉，无培养及局内增益</h3>
                 <select id="stage"></select>
@@ -139,28 +243,39 @@
                 <button id="save">保存新草稿</button>
             </div>
         </section>
-        <section>
-            <h3>版本操作</h3>
+        <section id="release" hidden>
+            <h3>版本发布</h3>
+            <p>先查看差异并校验草稿，再确认发布。回滚会直接切换线上版本。</p>
             草稿编号<input id="draft" type="number" min="1" /><button id="diff">查看差异</button
-            ><button id="validate">校验</button><button id="simulation">导出模拟配置</button><button id="publish">发布</button> 目标版本<input
-                id="target"
-                type="number"
-                min="69"
-            /><button id="rollback">回滚</button><button id="history">最近记录</button>
+            ><button id="validate">校验</button><button id="simulation">导出模拟配置</button
+            ><button id="publish">发布</button> 目标版本<input id="target" type="number" min="69" /><button
+                id="rollback"
+            >
+                回滚</button
+            ><button id="history">最近记录</button>
             <pre id="result"></pre>
         </section>
-        <section>
-            <h3>玩家银两流水</h3>
-            <input id="player" style="width: 65%" placeholder="64 位玩家标识" />
-            <button id="lookup">查询</button><button hidden id="older">更早记录</button>
+        <section id="people">
+            <h2>查找玩家</h2>
+            <p>输入昵称的一部分或完整数字编号。留空显示最新注册的 30 人，点击一行查看银两流水。</p>
+            <input id="player" maxlength="64" placeholder="昵称或玩家编号，如 100001" />
+            <button id="lookup">搜索</button>
+            <div id="matches"></div>
+            <h3 id="chosen"></h3>
+            <button id="detail" hidden>查看该玩家统计</button>
             <pre id="ledger"></pre>
+            <button hidden id="older">更早记录</button>
         </section>
-        <section>
+        <section id="daily" hidden>
             <h3>每日运营数据</h3>
             <label>北京时间 <input type="date" id="day" /></label>
             <input type="number" min="1" id="revision" placeholder="全部配置版本" />
             <select id="scope" aria-label="关卡"></select>
-            <label><input type="checkbox" id="single" />仅查上方玩家</label>
+            <label
+                ><input type="checkbox" id="single" /><span id="filter"
+                    >仅查所选玩家（请先在玩家查询中选择）</span
+                ></label
+            >
             <button id="report">统计</button>
             <p>
                 按开局日和锁定版本统计，活跃为去重开局人数，通关率为主线胜局 /
@@ -191,17 +306,23 @@
         'use strict';
         const $ = (id) => document.getElementById(id);
         let session, rules, editable;
-        async function api(action, data = {}, token = session.token) {
+        async function api(action, data = {}, token = session?.token) {
             const res = await fetch('/v1/admin/' + action, {
                 method: 'POST',
-                headers: { Authorization: 'Bearer ' + token },
+                headers: token ? { Authorization: 'Bearer ' + token } : {},
                 body: JSON.stringify(data),
             });
             if (!res.ok)
                 throw Error(
-                    { 401: '密钥无效或登录已过期', 403: '权限不足', 409: '配置无效、版本过期或编号不存在' }[
-                        res.status
-                    ] || '请求失败 ' + res.status,
+                    {
+                        429: '登录请求频繁，请稍后重试',
+                        401:
+                            action === 'login'
+                                ? '账号或密码错误，请检查后重试'
+                                : '登录已过期，请刷新页面重新登录',
+                        403: '权限不足',
+                        409: '配置无效、版本过期或编号不存在',
+                    }[res.status] || '请求失败 ' + res.status,
                 );
             return res.json();
         }
@@ -224,15 +345,11 @@
             const date = $('day').value,
                 version = $('revision').value,
                 level = $('scope').value,
-                player = $('single').checked ? $('player').value.trim() : undefined;
+                player = $('single').checked ? owner : undefined;
             $('stats').replaceChildren();
             $('summary').textContent = '';
-            if (
-                !date ||
-                !$('revision').checkValidity() ||
-                (player !== undefined && !/^[a-f0-9]{64}$/.test(player))
-            )
-                throw Error('请检查日期、版本和玩家标识');
+            if (!date || !$('revision').checkValidity() || ($('single').checked && !player))
+                throw Error('请检查日期、版本，单人统计需先选择玩家');
             const rows = await api('metrics', {
                 date,
                 version: version ? Number(version) : undefined,
@@ -243,7 +360,7 @@
                 date,
                 version ? 'v' + version : '全部版本',
                 level || '全部关卡',
-                player || '全部玩家',
+                player ? label : '全部玩家',
                 rows.length ? '' : '无记录',
             ]
                 .filter(Boolean)
@@ -270,12 +387,18 @@
             }
         });
         bind('enter', async () => {
-            const key = $('key').value.trim();
+            const key = $('key').value,
+                name = $('account').value.trim();
             $('key').value = '';
-            session = await api('login', {}, key);
+            session = name ? await api('login', { name, password: key }) : await api('login', {}, key.trim());
             $('login').hidden = true;
             $('desk').hidden = $('exit').hidden = false;
-            $('user').textContent = session.name + ' · ' + session.permissions.join(' / ');
+            $('user').textContent =
+                session.name +
+                ' · ' +
+                session.permissions
+                    .map((r) => ({ view: '查看', edit: '编辑', publish: '发布', rollback: '回滚' })[r])
+                    .join(' / ');
             editable = session.permissions.includes('edit');
             for (const [role, ids] of Object.entries({
                 view: ['reload', 'diff', 'history', 'lookup', 'report'],
@@ -285,7 +408,10 @@
             })) {
                 for (const id of ids) $(id).disabled = !session.permissions.includes(role);
             }
-            if (session.permissions.includes('view')) await load();
+            if (session.permissions.includes('view')) {
+                $('lookup').click();
+                await load();
+            } else show('release');
         });
         bind('exit', async () => {
             try {
@@ -331,20 +457,43 @@
         bind('reload', () => {
             if (!rules || confirm('放弃本地修改并重新读取？')) return load();
         });
-        let cursor, owner;
+        let cursor, owner, label;
+        function show(id) {
+            for (const b of document.querySelectorAll('nav button')) {
+                $(b.dataset.tab).hidden = b.dataset.tab !== id;
+                b.classList.toggle('active', b.dataset.tab === id);
+            }
+            window.scrollTo(0, 0);
+        }
+        for (const b of document.querySelectorAll('nav button')) b.onclick = () => show(b.dataset.tab);
+        show('people');
+        for (const [id, target] of [
+            ['key', 'enter'],
+            ['account', 'enter'],
+            ['player', 'lookup'],
+        ])
+            $(id).onkeydown = (e) => {
+                if (e.key === 'Enter') $(target).click();
+            };
+        $('detail').onclick = () => {
+            show('daily');
+            $('single').checked = true;
+            $('report').click();
+        };
+
         async function lookup(player, before) {
             $('ledger').textContent = '';
             $('older').hidden = true;
-            if (!/^[a-f0-9]{64}$/.test(player)) throw Error('请输入 64 位小写十六进制玩家标识');
+
             const data = await api('ledger', { player, before });
-            owner = player;
+            if (owner !== player) return;
             cursor = data.next;
             $('older').hidden = !cursor;
             $('ledger').textContent =
                 data.balance === null
                     ? '未找到账户'
                     : [
-                          player + '　余额 ' + data.balance + ' 两',
+                          label + '　余额 ' + data.balance + ' 两',
                           '序号 / 时间 / 版本 / 原因 / 变动 / 前后余额 / 业务号',
                           ...data.entries.map((e) =>
                               [
@@ -359,7 +508,47 @@
                           ),
                       ].join('\n');
         }
-        bind('lookup', () => lookup($('player').value.trim()));
+        bind('lookup', async () => {
+            owner = null;
+            $('single').checked = false;
+            $('filter').textContent = '仅查所选玩家（请先在玩家查询中选择）';
+            $('ledger').textContent = $('chosen').textContent = $('summary').textContent = '';
+            $('stats').replaceChildren();
+            $('older').hidden = $('detail').hidden = true;
+            const query = $('player').value.trim(),
+                list = $('matches');
+            list.replaceChildren();
+            const rows = await api('players', { query });
+            if (!rows.length && /^[a-f0-9]{64}$/.test(query))
+                rows.push({ player: query, nickname: '历史账户' });
+            if (!rows.length) list.textContent = '没有匹配的玩家，请换个昵称或编号。';
+            for (const r of rows) {
+                const b = document.createElement('button'),
+                    balance = document.createElement('span');
+                const title = r.nickname + (r.id ? '  #' + r.id : '');
+                b.textContent = title;
+                balance.textContent = r.balance == null ? '查看流水' : r.balance + ' 两 ›';
+                b.append(balance);
+                list.append(b);
+                b.onclick = async () => {
+                    for (const row of list.children) row.classList.toggle('active', row === b);
+                    owner = r.player;
+                    label = title;
+                    $('chosen').textContent = title + ' · 银两流水';
+                    $('detail').hidden = false;
+                    $('filter').textContent = '仅查 ' + title;
+                    $('stats').replaceChildren();
+                    $('summary').textContent = '';
+                    try {
+                        await lookup(owner);
+                        if (owner === r.player) $('chosen').scrollIntoView({ block: 'center' });
+                    } catch (e) {
+                        $('msg').textContent = e.message;
+                    }
+                };
+            }
+            if (query && rows.length === 1) list.firstChild.click();
+        });
         bind('older', () => lookup(owner, cursor));
 
         function economy() {
@@ -644,6 +833,7 @@
             });
             const { id } = await api('draft', { rules });
             $('draft').value = id;
+            show('release');
             $('msg').textContent = '已保存草稿 #' + id + '，请校验并核对差异。';
         });
         bind('simulation', async () => {
@@ -653,7 +843,8 @@
             a.download = 'simulation-' + data.id + '.json';
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-            $('result').textContent = '在项目根目录运行 npm run compare:release -- ' + a.download + ' report.json';
+            $('result').textContent =
+                '在项目根目录运行 npm run compare:release -- ' + a.download + ' report.json';
         });
         for (const action of ['diff', 'validate', 'publish', 'rollback', 'history'])
             bind(action, async () => {

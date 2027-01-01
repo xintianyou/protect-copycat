@@ -30,6 +30,7 @@ test(
         await p.goto(url + '/v1/admin');
         await p.fill('#key', key);
         await p.click('#enter');
+        await p.click('[data-tab=config]');
         async function start() {
             const data = await (await fetch(url + '/v1/config/current')).json();
             return new Battle(validate({ ...data.rules, maps: rules.maps }), 0, null, randomStream(69));
@@ -62,6 +63,7 @@ test(
         await p.waitForSelector('#version:has-text("已切换至 v69")');
         assert.deepEqual(stats(live), [70, 180, 60]);
         assert.deepEqual(stats(await start()), [69, 100, 48]);
+        await p.click('[data-tab=config]');
         await p.click('#reload');
         await p.waitForSelector('#version:has-text("新草稿 v71")');
     },

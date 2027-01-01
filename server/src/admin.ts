@@ -15,7 +15,7 @@ import {
     UnauthorizedException,
 } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { scrypt, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2/promise';
 import { DatabaseService } from './database/database.module';
 import { released } from './config';
@@ -23,6 +23,7 @@ import { diff, operate } from './releases';
 
 const permissions = new Map([
     ['current', 'view'],
+    ['players', 'view'],
     ['ledger', 'view'],
     ['metrics', 'view'],
     ['history', 'view'],
@@ -33,7 +34,7 @@ const permissions = new Map([
     ['publish', 'publish'],
     ['rollback', 'rollback'],
 ]);
-type Account = { name: string; digest: string; permissions: string[] };
+type Account = { name: string; digest?: string; salt?: string; hash?: string; permissions: string[] };
 function accounts(): Account[] {
     const list = JSON.parse(process.env.ADMIN_ACCOUNTS || '[]');
     if (
@@ -42,13 +43,17 @@ function accounts(): Account[] {
             (a) =>
                 typeof a?.name !== 'string' ||
                 !/^[a-z0-9_-]{1,48}$/.test(a.name) ||
-                typeof a.digest !== 'string' ||
-                !/^[a-f0-9]{64}$/.test(a.digest) ||
+                !(a.digest === undefined
+                    ? typeof a.salt === 'string' &&
+                      /^[a-f0-9]{32}$/.test(a.salt) &&
+                      typeof a.hash === 'string' &&
+                      /^[a-f0-9]{128}$/.test(a.hash)
+                    : typeof a.digest === 'string' && /^[a-f0-9]{64}$/.test(a.digest)) ||
                 !Array.isArray(a.permissions) ||
                 a.permissions.some((p: string) => !Array.from(permissions.values()).includes(p)),
         ) ||
         new Set(list.map((a) => a.name)).size !== list.length ||
-        new Set(list.map((a) => a.digest)).size !== list.length
+        new Set(list.map((a) => a.digest ?? a.hash)).size !== list.length
     )
         throw Error('Invalid ADMIN_ACCOUNTS');
     return list;
@@ -56,6 +61,9 @@ function accounts(): Account[] {
 
 @Controller('v1/admin')
 export class AdminController {
+    private attempts = 0;
+    private resetAt = 0;
+    private checking = false;
     private readonly users = accounts();
     private readonly sessions = new Map<string, { user: Account; expires: number }>();
     constructor(private readonly database: DatabaseService) {}
@@ -78,10 +86,41 @@ export class AdminController {
         @Body() body: any,
     ) {
         const token = header?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-        if (!token) throw new UnauthorizedException();
         if (action === 'login') {
-            const digest = createHash('sha256').update(token).digest();
-            const user = this.users.find((a) => timingSafeEqual(digest, Buffer.from(a.digest, 'hex')));
+            let user: Account | undefined;
+            if (token) {
+                const digest = createHash('sha256').update(token).digest();
+                user = this.users.find(
+                    (a) => a.digest && timingSafeEqual(digest, Buffer.from(a.digest, 'hex')),
+                );
+            } else if (
+                typeof body?.name === 'string' &&
+                typeof body.password === 'string' &&
+                body.password.length <= 256
+            ) {
+                if (Date.now() >= this.resetAt) {
+                    this.resetAt = Date.now() + 60000;
+                    this.attempts = 0;
+                }
+                if (this.checking || ++this.attempts > 15) throw new HttpException('稍后重试', 429);
+                const account = this.users.find((a) => a.name === body.name && !a.digest);
+                this.checking = true;
+                try {
+                    const derived = await new Promise<Buffer>((resolve, reject) =>
+                        scrypt(
+                            body.password,
+                            account?.salt ?? '0'.repeat(32),
+                            64,
+                            { N: 131072, maxmem: 192 * 1024 * 1024 },
+                            (err, key) => (err ? reject(err) : resolve(key)),
+                        ),
+                    );
+                    if (account?.hash && timingSafeEqual(derived, Buffer.from(account.hash, 'hex')))
+                        user = account;
+                } finally {
+                    this.checking = false;
+                }
+            }
             if (!user) throw new UnauthorizedException();
             for (const [key, s] of this.sessions) if (s.user === user) this.sessions.delete(key);
             const key = randomBytes(32).toString('hex'),
@@ -89,6 +128,7 @@ export class AdminController {
             this.sessions.set(key, { user, expires });
             return { token: key, expires, name: user.name, permissions: user.permissions };
         }
+        if (!token) throw new UnauthorizedException();
         const session = this.sessions.get(token);
         if (!session || session.expires <= Date.now()) throw new UnauthorizedException();
         if (action === 'logout') return { closed: this.sessions.delete(token) };
@@ -103,6 +143,17 @@ export class AdminController {
             );
             const { version, highest } = rows[0];
             return { rules: (await released(db, version)).rules, next: highest + 1 };
+        }
+        if (action === 'players') {
+            const q = body.query;
+            if (typeof q !== 'string' || q.length > 64) throw new BadRequestException();
+            const [rows] = await this.database.pool.execute<RowDataPacket[]>(
+                `SELECT p.id,p.nickname,p.player,a.balance FROM player_profiles p
+                 LEFT JOIN silver_accounts a ON p.player=a.player
+                 WHERE p.id=? OR LOCATE(?,p.nickname)>0 OR p.player=? ORDER BY p.id DESC LIMIT 30`,
+                [/^\d{1,10}$/.test(q) ? Number(q) : 0, q, /^[a-f0-9]{64}$/.test(q) ? q : ''],
+            );
+            return rows;
         }
         if (action === 'metrics') return metrics(this.database.pool, body);
         if (action === 'ledger') {

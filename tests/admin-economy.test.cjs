@@ -14,12 +14,20 @@ test(
         process.env.ADMIN_ACCOUNTS = JSON.stringify([
             {
                 name: 'tester',
-                digest: crypto.createHash('sha256').update(key).digest('hex'),
+                salt: '1'.repeat(32),
+                hash: crypto
+                    .scryptSync(key, '1'.repeat(32), 64, { N: 131072, maxmem: 192 * 1024 * 1024 })
+                    .toString('hex'),
                 permissions: ['view', 'edit', 'publish', 'rollback'],
             },
         ]);
         const player = 'a'.repeat(64);
-        const app = await createApp(pool(), { owner: () => player });
+        const profiles = pool();
+        await profiles.execute('INSERT INTO player_profiles(player,nickname) VALUES(?,?)', [
+            player,
+            '云中客',
+        ]);
+        const app = await createApp(profiles, { owner: () => player });
         t.after(() => app.close());
         await app.listen(0, '127.0.0.1');
         const url = await app.getUrl();
@@ -30,8 +38,13 @@ test(
         p.on('dialog', (d) => d.accept());
         p.on('pageerror', (e) => console.error(e));
         await p.goto(url + '/v1/admin');
+        await p.fill('#account', 'tester');
+        await p.fill('#key', 'wrong');
+        await p.click('#enter');
+        await p.waitForSelector('#msg:has-text("账号或密码错误")');
         await p.fill('#key', key);
         await p.click('#enter');
+        await p.click('[data-tab=config]');
         const groups = p.locator('#economy details');
         for (let i = 0; i < 4; i++) await groups.nth(i).locator('summary').click();
         await groups.nth(0).locator('input').first().fill('160');
@@ -73,12 +86,17 @@ test(
         const offer = { id: 'purchase-admin03', version, kind: 'hero', target: 'lu', level: 0, cost };
         await post('purchases', { ...offer, cost: 50 }, 409);
         assert.equal((await post('purchases', offer)).balance, reward - cost);
-        await p.fill('#player', player);
+        await p.click('[data-tab=people]');
+        await p.fill('#player', '云中');
+        await p.click('#lookup');
+        await p.waitForSelector('#ledger:has-text("云中客")');
+        await p.fill('#player', '100001');
         await p.click('#lookup');
         await p.waitForSelector('#ledger:has-text("余额 95")');
         assert.match(await p.textContent('#ledger'), /v70.*-65.*160 → 95.*\n.*v70.*0 → 160/);
         // ADMIN-04: real postings and an unfinished second stage.
         await post('config/start', { level: r.campaign[1], version });
+        await p.click('[data-tab=daily]');
         const total = () => p.locator('#stats tr').first().locator('td').allTextContents();
         await p.click('#report');
         await p.waitForSelector('#stats tr');
@@ -92,6 +110,7 @@ test(
         await p.fill('#revision', '69');
         await p.click('#report');
         await p.waitForSelector('#summary:has-text("无记录")');
+        await p.click('[data-tab=people]');
         await p.fill('#player', 'b'.repeat(64));
         await p.click('#lookup');
         await p.waitForSelector('#ledger:has-text("未找到账户")');
