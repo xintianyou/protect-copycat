@@ -114,7 +114,7 @@ npm run server
 
 开发入口为 [main.ts](server/src/main.ts)，由 [AppModule](server/src/app.module.ts) 组合 auth、profile、save、rank、settlements、health 六个模块，各自包含 Controller、Service 和 Module。database 管理连接池及迁移。首次运行后在根目录执行 `npm --prefix server run start:dev` 可监听源码变化，运行前先停掉同端口服务。单独编译用 `npm --prefix server run build`，根目录 `npm test` 也会先编译服务端。
 
-**后端反向代理**　[protect-copycat.lfc.pub.conf](protect-copycat.lfc.pub.conf) 由 Nginx 的 http 块加载，默认使用同机 127.0.0.1:8787 和 Let’s Encrypt 证书。首次签发可先仅加载 80 端口块，验证目录为 /var/www/letsencrypt。证书就绪后加载完整配置并执行 `nginx -t && nginx -s reload`。联调期间限制访问来源，公网开放前核验奖励。
+**后端反向代理**　[protect-copycat.lfc.pub.conf](protect-copycat.lfc.pub.conf) 由 Nginx 的 http 块加载，默认使用同机 127.0.0.1:8787 和 Let’s Encrypt 证书。首次签发可先仅加载 80 端口块，验证目录为 /var/www/letsencrypt。证书就绪后加载完整配置并执行 `nginx -t && nginx -s reload`。配置接口需转发 `/v1/config/current`、数字版本和 `/v1/config/start`。更新代理后用 `curl -fsS "https://protect-copycat.lfc.pub/v1/config/current?schema=1"` 核对返回的配置 JSON。联调期间限制访问来源，公网开放前核验奖励。
 
 **首次克隆**　历史验收资料 `docs/` 仅在本地保留，文中的相关链接在新克隆中不可用。微信构建前在本机配置 `local/wechat.json` 或环境变量 `WECHAT_APPID`。数据库密码和微信密钥放在服务器环境变量或本地 `.env` 中。提交时保留 `server/schema.sql`、两份 npm 锁文件和 `assets` 下的 `.meta` 文件。数据库备份放在根目录 `backups/`。
 
