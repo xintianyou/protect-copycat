@@ -4,6 +4,8 @@
 
 [动态关卡改造清单](RELEASE-TODO-2.md) · MAP-01～07 待开发，涵盖后台制图、远程发布、开局加载与同包验收。 动态关卡目前仅新增计划，微信与 Web 重建通过（0.4.95，配置 69，各检查 212 项资源）。
 
+**ADMIN-07 启动保护**　线上 /health 与 /v1/admin 均实测 502，待查 PM2 日志。已在本地隔离账号配置解析错误，[回归测试](tests/admin.test.cjs)覆盖三种无效输入，正常生成账号登录及服务端编译通过。微信与 Web 重建各检查 212 项资源。未部署、未测真机，优先恢复线上后继续 WX-01。
+
 **ADMIN-06 后台易用性**　已完成本地开发。新增账号密码、昵称与数字编号查人、选人查看流水与统计、分区导航。服务端编译通过，隔离 MySQL 与 Chrome 下[登录错误、登录成功、中文搜索、编号、流水与统计](tests/admin-economy.test.cjs)及[旧密钥、草稿发布回滚](tests/admin-battle.test.cjs)共 3 项通过。微信与 Web 重建均通过（0.4.95，配置 69，各 212 项资源）。未部署、未设置生产账号、未测真机。下一项仍为 WX-01。
 
 **CFG-01 代理修复（2027-01-01）**　线上 GET `/v1/config/current?schema=1` 实测 Nginx HTML 404。[代理配置](protect-copycat.lfc.pub.conf) 补齐 current、数字版本及 start。[代理规则](tests/config-proxy.test.cjs)和[配置接口](tests/config.test.cjs)共 5 项通过，微信与 Web 各检查 212 项资源。待生产部署重载后在 WX-01 复验配置读取及开战，未测真机。

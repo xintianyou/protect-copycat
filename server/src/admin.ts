@@ -36,6 +36,16 @@ const permissions = new Map([
 ]);
 type Account = { name: string; digest?: string; salt?: string; hash?: string; permissions: string[] };
 function accounts(): Account[] {
+    try {
+        return parseAccounts();
+    } catch {
+        // JSON parsing errors may contain credentials. Never log the exception.
+        console.error('[admin] Invalid ADMIN_ACCOUNTS. Administrator login disabled.');
+        return [];
+    }
+}
+
+function parseAccounts(): Account[] {
     const list = JSON.parse(process.env.ADMIN_ACCOUNTS || '[]');
     if (
         !Array.isArray(list) ||

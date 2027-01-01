@@ -30,6 +30,8 @@
 
 试炼每逢第 5 波的倍数发 `tuning["endless.milestoneSilver"]`，每逢第 10 波的倍数再加 `tuning["endless.bossSilver"]`。两项均为 1～999999 的整数，省略时各为 5 两。仅按本局配置计算超过旧纪录的部分。例如两项设为 7 和 11，从第 5 波提高到第 15 波，新增 18 + 7 = 25 两。[版本与收支测试](tests/config.test.cjs)
 
+**ADMIN-07 启动保护**　管理员配置无效时整组账号停用，日志提示 Invalid ADMIN_ACCOUNTS。检查 server/.env 中的 JSON、重复账号及 PM2 环境变量，修正后重启。旧版若因配置无法启动，先注释新增的 ADMIN_ACCOUNTS 行并重启，确认 /health 恢复。
+
 **ADMIN-06 后台登录与查人**　在可信终端运行 `node server/admin-account.cjs admin`，保存随机密码。把输出的 ADMIN_ACCOUNTS 配置到服务端环境，已有账号时仅合并数组中的新对象，账号名不能重复。默认只读，需要完整管理权限时将该账号 permissions 改为 `["view","edit","publish","rollback"]`。重新编译并部署服务端与 admin.html，重启后在受限管理网络打开 /v1/admin。更换密码需重新生成并替换对应对象。密码登录单进程每分钟限 15 次，同时只处理一次验证。旧密钥用户留空账号，在密码框粘贴密钥。
 
 登录后点选最近注册的玩家，或按昵称片段、完整数字编号搜索。点「查看该玩家统计」可带入当前选择。战斗与经济页保存草稿后自动转到版本发布页。

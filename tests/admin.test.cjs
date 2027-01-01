@@ -84,3 +84,24 @@ test(
         await call('history', view, {}, 401);
     },
 );
+
+test('ADMIN-07 malformed account settings disable all admins without breaking startup', async (t) => {
+    const { AdminController } = require('../server/dist/admin');
+    const previous = process.env.ADMIN_ACCOUNTS;
+    t.after(() => {
+        if (previous === undefined) delete process.env.ADMIN_ACCOUNTS;
+        else process.env.ADMIN_ACCOUNTS = previous;
+    });
+    const log = t.mock.method(console, 'error', () => {});
+    for (const value of ['[bad', '[{}]', 'null']) {
+        process.env.ADMIN_ACCOUNTS = value;
+        const controller = new AdminController({});
+        assert.deepEqual(controller.users, []);
+        assert.match(controller.page(), /管理员登录/);
+        assert.equal(log.mock.calls.at(-1).arguments.length, 1);
+        assert.equal(
+            log.mock.calls.at(-1).arguments[0],
+            '[admin] Invalid ADMIN_ACCOUNTS. Administrator login disabled.',
+        );
+    }
+});
