@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="zh-CN">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>战斗与经济配置 · 寨主快摇人</title>
+    <style>
+        body {
+            margin: auto;
+            max-width: 1160px;
+            background: #eef2f1;
+            color: #203936;
+            font: 15px/1.6 system-ui;
+            padding: 3vw;
+        }
+        section,
+        header {
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: auto;
+        }
+        h1,
+        h3 {
+            margin: 0 0 12px;
+        }
+        button,
+        input,
+        select {
+            padding: 8px;
+            border: 1px solid #cad6d4;
+            border-radius: 6px;
+            font: inherit;
+            margin: 4px;
+        }
+        button {
+            background: #14695c;
+            color: white;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+        input[type='number'] {
+            width: 86px;
+        }
+        label {
+            display: inline-block;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            white-space: nowrap;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+        }
+        td,
+        th {
+            padding: 4px 10px;
+            border-bottom: 1px solid #edf1ef;
+        }
+        th {
+            background: #eff6f4;
+        }
+        output {
+            display: block;
+            position: sticky;
+            top: 0;
+            background: #fff2cf;
+            padding: 8px;
+            z-index: 1;
+        }
+        output:empty {
+            display: none;
+        }
+        pre {
+            max-height: 270px;
+            overflow: auto;
+        }
+        #fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 4px;
+        }
+        #fields label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+    <h1>寨主快摇人 / 战斗与经济配置</h1>
+    <output id="msg"></output>
+    <header>
+        <span id="login"
+            ><input type="password" id="key" placeholder="管理员密钥" /><button id="enter">登录</button></span
+        >
+        <span id="user"></span><button hidden id="exit">退出</button>
+    </header>
+    <main hidden id="desk">
+        <section>
+            <button id="reload">读取线上配置</button> <b id="version"></b>
+            <div id="editor" hidden>
+                <h3>倍率预览 · 一级好汉，无培养及局内增益</h3>
+                <select id="stage"></select>
+                第<input id="wave" type="number" min="1" value="1" />波
+                <select id="stat">
+                    <option value="hp">血量与攻击</option>
+                    <option value="speed">移速</option>
+                    <option value="armor">护甲</option>
+                    <option value="reward">击杀铜钱</option>
+                </select>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>对象</th>
+                            <th>基础值</th>
+                            <th>关卡与波次 ×</th>
+                            <th>全局 ×</th>
+                            <th>章节 ×</th>
+                            <th>单关 ×</th>
+                            <th>最终值</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+                <h3>参数编辑</h3>
+                <select id="group"></select
+                ><select id="item"></select>
+                <div id="fields"></div>
+                <div id="waves"></div>
+                <p>倍率 1 表示 100%。清空可选参数恢复默认。波次列按敌人顺序排列。</p>
+                <h3>经济与活动 · 银两</h3>
+                <div id="economy"></div>
+                <p>
+                    按每关首胜、重玩各一次，任务、成就与活动各领一次，全部好汉和建筑、专精升满计算。试炼首次到第
+                    10 波，不计重玩建筑加成和余额上限。
+                </p>
+                <pre id="budget"></pre>
+                <button id="save">保存新草稿</button>
+            </div>
+        </section>
+        <section>
+            <h3>版本操作</h3>
+            草稿编号<input id="draft" type="number" min="1" /><button id="diff">查看差异</button
+            ><button id="validate">校验</button><button id="simulation">导出模拟配置</button><button id="publish">发布</button> 目标版本<input
+                id="target"
+                type="number"
+                min="69"
+            /><button id="rollback">回滚</button><button id="history">最近记录</button>
+            <pre id="result"></pre>
+        </section>
+        <section>
+            <h3>玩家银两流水</h3>
+            <input id="player" style="width: 65%" placeholder="64 位玩家标识" />
+            <button id="lookup">查询</button><button hidden id="older">更早记录</button>
+            <pre id="ledger"></pre>
+        </section>
+        <section>
+            <h3>每日运营数据</h3>
+            <label>北京时间 <input type="date" id="day" /></label>
+            <input type="number" min="1" id="revision" placeholder="全部配置版本" />
+            <select id="scope" aria-label="关卡"></select>
+            <label><input type="checkbox" id="single" />仅查上方玩家</label>
+            <button id="report">统计</button>
+            <p>
+                按开局日和锁定版本统计，活跃为去重开局人数，通关率为主线胜局 /
+                主线已结算局。试炼不计胜败。流失观察取当日所选版本内每人最后一局，按战败或未结算分列，后续结算会更新结果。
+            </p>
+            <p>银两按入账日和流水版本统计，排除旧档迁移与回滚。购买、任务等非关卡流水仅在全部关卡中显示。</p>
+            <div id="summary"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>关卡</th>
+                        <th>活跃</th>
+                        <th>开局</th>
+                        <th>结算</th>
+                        <th>胜局</th>
+                        <th>通关率</th>
+                        <th>末局败</th>
+                        <th>末局未结</th>
+                        <th>产出</th>
+                        <th>消耗</th>
+                    </tr>
+                </thead>
+                <tbody id="stats"></tbody>
+            </table>
+        </section>
+    </main>
+    <script>
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        let session, rules, editable;
+        async function api(action, data = {}, token = session.token) {
+            const res = await fetch('/v1/admin/' + action, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + token },
+                body: JSON.stringify(data),
+            });
+            if (!res.ok)
+                throw Error(
+                    { 401: '密钥无效或登录已过期', 403: '权限不足', 409: '配置无效、版本过期或编号不存在' }[
+                        res.status
+                    ] || '请求失败 ' + res.status,
+                );
+            return res.json();
+        }
+        function bind(id, fn) {
+            const b = $(id);
+            b.onclick = async () => {
+                b.disabled = true;
+                $('msg').textContent = '';
+                try {
+                    await fn();
+                } catch (e) {
+                    $('msg').textContent = e.message;
+                } finally {
+                    b.disabled = false;
+                }
+            };
+        }
+        $('day').value = new Date(Date.now() + 28800000).toISOString().slice(0, 10);
+        bind('report', async () => {
+            const date = $('day').value,
+                version = $('revision').value,
+                level = $('scope').value,
+                player = $('single').checked ? $('player').value.trim() : undefined;
+            $('stats').replaceChildren();
+            $('summary').textContent = '';
+            if (
+                !date ||
+                !$('revision').checkValidity() ||
+                (player !== undefined && !/^[a-f0-9]{64}$/.test(player))
+            )
+                throw Error('请检查日期、版本和玩家标识');
+            const rows = await api('metrics', {
+                date,
+                version: version ? Number(version) : undefined,
+                level: level || undefined,
+                player,
+            });
+            $('summary').textContent = [
+                date,
+                version ? 'v' + version : '全部版本',
+                level || '全部关卡',
+                player || '全部玩家',
+                rows.length ? '' : '无记录',
+            ]
+                .filter(Boolean)
+                .join(' · ');
+            for (const r of rows) {
+                const tr = $('stats').insertRow();
+                const rate =
+                    Number(r.attempts) && r.label !== 'endless'
+                        ? ((100 * r.wins) / r.attempts).toFixed(1) + '%'
+                        : '—';
+                for (const value of [
+                    r.label,
+                    r.active,
+                    r.games,
+                    r.finished,
+                    r.wins,
+                    rate,
+                    r.lost,
+                    r.pending,
+                    r.income,
+                    r.spent,
+                ])
+                    tr.insertCell().textContent = value;
+            }
+        });
+        bind('enter', async () => {
+            const key = $('key').value.trim();
+            $('key').value = '';
+            session = await api('login', {}, key);
+            $('login').hidden = true;
+            $('desk').hidden = $('exit').hidden = false;
+            $('user').textContent = session.name + ' · ' + session.permissions.join(' / ');
+            editable = session.permissions.includes('edit');
+            for (const [role, ids] of Object.entries({
+                view: ['reload', 'diff', 'history', 'lookup', 'report'],
+                edit: ['validate', 'simulation', 'save'],
+                publish: ['publish'],
+                rollback: ['rollback'],
+            })) {
+                for (const id of ids) $(id).disabled = !session.permissions.includes(role);
+            }
+            if (session.permissions.includes('view')) await load();
+        });
+        bind('exit', async () => {
+            try {
+                await api('logout');
+            } finally {
+                location.reload();
+            }
+        });
+        const groups = {
+            common: '开局与战斗',
+            heroes: '好汉与培养',
+            enemies: '敌人',
+            stages: '关卡与波次',
+            buffs: '强化',
+            advisers: '军师',
+            bonds: '羁绊',
+            village: '建筑',
+            shockMastery: '震击专精',
+            extra: '培养上限与无限试炼',
+        };
+        function options(id, list) {
+            $(id).replaceChildren(...list.map(([k, v]) => new Option(v, k)));
+        }
+        async function load() {
+            const data = await api('current');
+            rules = data.rules;
+            options('scope', [
+                ['', '全部关卡'],
+                ...rules.campaign.map((id, i) => [id, i + 1 + ' · ' + id]),
+                ['endless', '无限试炼'],
+            ]);
+
+            $('version').textContent = '线上 v' + rules.version + ' → 新草稿 v' + data.next;
+            rules.version = data.next;
+            rules.tuning ??= {};
+            economy();
+            options('stage', [...rules.stages.map((s, i) => [i, i + 1 + ' ' + s.name]), [-1, '无限试炼']]);
+            options('group', Object.entries(groups));
+            $('editor').hidden = false;
+            selectGroup();
+            preview();
+        }
+        bind('reload', () => {
+            if (!rules || confirm('放弃本地修改并重新读取？')) return load();
+        });
+        let cursor, owner;
+        async function lookup(player, before) {
+            $('ledger').textContent = '';
+            $('older').hidden = true;
+            if (!/^[a-f0-9]{64}$/.test(player)) throw Error('请输入 64 位小写十六进制玩家标识');
+            const data = await api('ledger', { player, before });
+            owner = player;
+            cursor = data.next;
+            $('older').hidden = !cursor;
+            $('ledger').textContent =
+                data.balance === null
+                    ? '未找到账户'
+                    : [
+                          player + '　余额 ' + data.balance + ' 两',
+                          '序号 / 时间 / 版本 / 原因 / 变动 / 前后余额 / 业务号',
+                          ...data.entries.map((e) =>
+                              [
+                                  e.seq,
+                                  e.created_at,
+                                  'v' + e.version,
+                                  e.reason,
+                                  e.delta,
+                                  e.balance_before + ' → ' + e.balance_after,
+                                  e.business_id,
+                              ].join('　'),
+                          ),
+                      ].join('\n');
+        }
+        bind('lookup', () => lookup($('player').value.trim()));
+        bind('older', () => lookup(owner, cursor));
+
+        function economy() {
+            const box = $('economy');
+            box.replaceChildren();
+            function group(title) {
+                const panel = document.createElement('details'),
+                    summary = document.createElement('summary');
+                summary.textContent = title;
+                panel.append(summary);
+                box.append(panel);
+                return panel;
+            }
+            const stages = group('关卡奖励'),
+                prices = group('招募与升级价格'),
+                tasks = group('任务与成就'),
+                event = group('限时挑战 · ' + rules.challenge.name);
+            for (const s of rules.stages) {
+                const line = document.createElement('div');
+                stages.append(line);
+                line.append(s.name + '　');
+                field(s.firstRewards[0], 'amount', line, '首胜');
+                field(s.repeatRewards[0], 'amount', line, '重玩');
+            }
+            field(rules.tuning, 'endless.milestoneSilver', stages, '试炼每 5 波（默认 5）', true);
+            field(rules.tuning, 'endless.bossSilver', stages, '每 10 波额外（默认 5）', true);
+            function costs(name, list) {
+                const line = document.createElement('div');
+                prices.append(line);
+                line.append(name + '　');
+                list.forEach((_, i) => field(list, i, line, '第' + (i + 1) + '级'));
+            }
+            costs('好汉（含招募）', rules.trainingCosts);
+            for (const [id, name] of Object.entries({ hall: '忠义堂', armory: '盾坊', treasury: '聚宝阁' }))
+                costs(name, rules.village[id].costs);
+            costs('震击专精', rules.shockMastery.costs);
+            for (const q of rules.quests) {
+                const line = document.createElement('div');
+                tasks.append(line);
+                line.append(q.name + ' · ' + q.metric + '　');
+                field(q, 'target', line, '目标');
+                field(q, 'silver', line, '奖励');
+            }
+            const c = rules.challenge;
+            for (const key of ['start', 'end']) {
+                const input = document.createElement('input');
+                input.value = c[key];
+                input.name = key;
+                input.required = true;
+                input.disabled = !editable;
+                input.style.width = '250px';
+                input.oninput = () => (c[key] = input.value.trim());
+                event.append(key === 'start' ? '开始（含）' : '结束（不含）', input);
+            }
+            field(c, 'waves', event, '试炼波数');
+            field(c, 'silver', event, '奖励');
+            function totals() {
+                const sum = (list) => list.reduce((a, b) => a + b, 0);
+                const income =
+                    sum(rules.stages.map((s) => s.firstRewards[0].amount + s.repeatRewards[0].amount)) +
+                    sum(rules.quests.map((q) => q.silver)) +
+                    c.silver +
+                    2 * (rules.tuning['endless.milestoneSilver'] ?? 5) +
+                    (rules.tuning['endless.bossSilver'] ?? 5);
+                const expense =
+                    rules.heroes.length * sum(rules.trainingCosts.slice(0, rules.tuning?.trainingLimit)) +
+                    sum(Object.values(rules.village).map((v) => sum(v.costs))) +
+                    sum(rules.shockMastery.costs);
+                return [income, expense, income - expense];
+            }
+            const base = totals();
+            function update() {
+                $('budget').textContent =
+                    '线上 → 当前编辑值（变化）\n' +
+                    totals()
+                        .map(
+                            (n, i) =>
+                                ['收入', '支出', '结余'][i] +
+                                ' ' +
+                                base[i] +
+                                ' → ' +
+                                n +
+                                ' (' +
+                                (n > base[i] ? '+' : '') +
+                                (n - base[i]) +
+                                ')',
+                        )
+                        .join('\n');
+            }
+            $('editor').oninput = update;
+            update();
+        }
+        function field(obj, k, parent, title, optional = false) {
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = 'any';
+            input.min = 0;
+            input.disabled = !editable;
+            input.value = obj[k] ?? '';
+            input.placeholder = '默认';
+            input.required = !optional;
+            input.name = k;
+            input.oninput = () => {
+                if (optional && !input.value) delete obj[k];
+                else obj[k] = input.valueAsNumber;
+                preview();
+            };
+            if (title) {
+                const label = document.createElement('label');
+                label.append(title, input);
+                parent.append(label);
+            } else parent.append(input);
+            return input;
+        }
+        function preview() {
+            const s = rules.stages[+$('stage').value],
+                t = rules.tuning,
+                stat = $('stat').value;
+            const w = Math.max(0, Math.min(s ? s.waves.length - 1 : 99999, Math.floor(+$('wave').value) - 1));
+            $('wave').value = w + 1;
+            const body = $('rows');
+            body.replaceChildren();
+            const updates = [];
+            function row(o, key, growth) {
+                const tr = body.insertRow();
+                tr.insertCell().textContent = o.name;
+                const prop = o.heroId ? 'damage' : stat;
+                const input = field(o, prop, tr.insertCell());
+                input.oninput = () => {
+                    o[prop] = input.valueAsNumber;
+                    update();
+                };
+                tr.insertCell().textContent = +growth.toFixed(6);
+                let scale = 1;
+                for (const scope of [
+                    'global',
+                    s ? 'chapter' + Math.ceil(s.chapter / 6) : null,
+                    s?.levelId ?? 'endless',
+                ]) {
+                    const cell = tr.insertCell();
+                    if (!scope) {
+                        cell.textContent = '—';
+                        continue;
+                    }
+                    const k = scope + '.' + key;
+                    scale *= t[k] ?? 1;
+                    const f = field(t, k, cell, null, true);
+                    f.placeholder = '1';
+                    f.oninput = () => {
+                        if (!f.value) delete t[k];
+                        else t[k] = f.valueAsNumber;
+                        for (const peer of body.querySelectorAll('input'))
+                            if (peer !== f && peer.name === k) peer.value = f.value;
+                        updates.forEach((fn) => fn());
+                    };
+                }
+                const out = tr.insertCell();
+                function update() {
+                    const n = o[prop] * growth * scale;
+                    out.textContent =
+                        stat === 'speed'
+                            ? +n.toFixed(6)
+                            : Math.max(key.endsWith('.hp') ? 1 : 0, Math.round(n));
+                }
+                update();
+                updates.push(refresh);
+                function refresh() {
+                    scale = [
+                        'global',
+                        ...(s ? ['chapter' + Math.ceil(s.chapter / 6)] : []),
+                        s?.levelId ?? 'endless',
+                    ].reduce((v, p) => v * (t[p + '.' + key] ?? 1), 1);
+                    update();
+                }
+            }
+            rules.enemies.forEach((o, i) => {
+                const boss = i === 4;
+                const growth = s
+                    ? s.hp *
+                      (boss
+                          ? (s.bossScale ?? 1)
+                          : 1 + ((s.hpGrowth ?? 0) * w) / Math.max(1, s.waves.length - 1))
+                    : 1 +
+                      (t['endless.linear'] ?? 0.055) * w +
+                      (boss ? (t['endless.bossQuadratic'] ?? 0.025) : (t['endless.quadratic'] ?? 0.1)) *
+                          Math.max(0, w - (t['endless.threshold'] ?? 19)) ** 2;
+                row(
+                    o,
+                    stat === 'hp' ? (boss ? 'boss' : i === 3 ? 'elite' : 'normal') + '.hp' : stat,
+                    stat === 'hp' ? growth : 1,
+                );
+            });
+            if (stat === 'hp') for (const h of rules.heroes) row(h, h.heroId + '.damage', 1);
+        }
+        $('rows').oninput = fields;
+        for (const id of ['stage', 'wave', 'stat']) $(id).onchange = preview;
+        function selectGroup() {
+            const list = rules[$('group').value];
+            options(
+                'item',
+                Array.isArray(list) ? list.map((o, i) => [i, i + 1 + ' ' + (o.name || o.id)]) : [],
+            );
+            $('item').hidden = !$('item').length;
+            fields();
+        }
+        $('group').onchange = selectGroup;
+        $('item').onchange = fields;
+        function fields() {
+            const g = $('group').value,
+                box = $('fields'),
+                panel = $('waves'),
+                list = rules[g],
+                o = Array.isArray(list) ? list[+$('item').value] : list;
+            box.replaceChildren();
+            panel.replaceChildren();
+            function numbers(obj, path = '') {
+                for (const [k, v] of Object.entries(obj)) {
+                    if (['chapter', 'size', 'waves', 'firstRewards', 'repeatRewards', 'costs'].includes(k))
+                        continue;
+                    if (typeof v === 'number') field(obj, k, box, path + k);
+                    else if (v && typeof v === 'object') numbers(v, path + k + '.');
+                }
+            }
+            const optional = (k) => field(rules.tuning, k, box, k, true);
+            if (g === 'common') {
+                for (const k of ['gate', 'initial', 'price', 'refund', 'growth', 'breakTime'])
+                    field(rules, k, box, k);
+                numbers(rules.choiceAfter, 'choiceAfter.');
+                return;
+            }
+            if (g === 'extra') {
+                [
+                    'trainingLimit',
+                    'endless.linear',
+                    'endless.quadratic',
+                    'endless.bossQuadratic',
+                    'endless.threshold',
+                    'endless.interval',
+                    'endless.bossAt',
+                ].forEach(optional);
+                return;
+            }
+            numbers(o);
+            if (g === 'buffs') optional('weight.' + o.id);
+            if (g !== 'stages') return;
+            optional(o.levelId + '.interval');
+            optional(o.levelId + '.bossAt');
+            panel.append(rules.enemies.map((e) => e.name).join(' / '));
+            o.waves.forEach((wave, i) => {
+                const line = document.createElement('div');
+                line.append('第 ' + (i + 1) + ' 波 ');
+                rules.waveColumns.forEach((_, j) => {
+                    const input = field(wave, j, line, null, true);
+                    input.oninput = () => {
+                        while (wave.length <= j) wave.push(0);
+                        wave[j] = +input.value;
+                    };
+                });
+                panel.append(line);
+            });
+            if (editable)
+                for (const [name, delta] of [
+                    ['追加一波', 1],
+                    ['删除末波', -1],
+                ]) {
+                    const b = document.createElement('button');
+                    b.textContent = name;
+                    b.onclick = () => {
+                        if (delta > 0) o.waves.push([...o.waves.at(-1)]);
+                        else if (o.waves.length > 1) o.waves.pop();
+                        fields();
+                        preview();
+                    };
+                    panel.append(b);
+                }
+        }
+        bind('save', async () => {
+            for (const f of document.querySelectorAll('#editor input')) if (!f.reportValidity()) return;
+            JSON.stringify(rules, (_, v) => {
+                if (typeof v === 'number' && !Number.isFinite(v)) throw Error('请检查数值');
+                return v;
+            });
+            const { id } = await api('draft', { rules });
+            $('draft').value = id;
+            $('msg').textContent = '已保存草稿 #' + id + '，请校验并核对差异。';
+        });
+        bind('simulation', async () => {
+            const data = await api('simulation', { id: +$('draft').value });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+            a.download = 'simulation-' + data.id + '.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+            $('result').textContent = '在项目根目录运行 npm run compare:release -- ' + a.download + ' report.json';
+        });
+        for (const action of ['diff', 'validate', 'publish', 'rollback', 'history'])
+            bind(action, async () => {
+                const id = +$('draft').value,
+                    version = +$('target').value;
+                if (
+                    action === 'publish' &&
+                    !confirm('确认发布已保存的草稿 #' + id + '？本地未保存修改不会发布。')
+                )
+                    return;
+                if (action === 'rollback' && !confirm('确认回滚至 v' + version + '？')) return;
+                const result = await api(
+                    action,
+                    action === 'history' ? {} : action === 'rollback' ? { version } : { id },
+                );
+                $('result').textContent = JSON.stringify(result, null, 2);
+                if (['publish', 'rollback'].includes(action)) {
+                    rules = null;
+                    $('editor').hidden = true;
+                    $('version').textContent = '已切换至 v' + result.version + '，请重新读取';
+                }
+            });
+    </script>
+</html>

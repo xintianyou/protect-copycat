@@ -63,3 +63,4 @@ npm-debug.log*
 
 # Local development and acceptance records
 /docs/
+/server/compiled-rules/

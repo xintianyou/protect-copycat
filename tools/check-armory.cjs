@@ -4,7 +4,7 @@ const { rules, adviserPoint } = require('../tests/fixtures.cjs');
 module.exports = async function (page) {
     const { boot, resize, shot, checkSave, labels, tap, start, waitPage } =
         await require('./preview-touch.cjs')(page, 'm5-06');
-    const old = require('../docs/v13/m4-06/legacy.json').progress;
+    const old = { ...require('../docs/v13/m4-06/legacy.json').progress, silver: 1500 };
     const rows = [];
     async function visit(p, seed = false) {
         if (seed)
@@ -37,7 +37,7 @@ module.exports = async function (page) {
     await tap(235, 715);
     await checkSave(old);
     let p = { ...old };
-    for (const [i, cost] of [100, 200, 300].entries()) {
+    for (const [i, cost] of [100, 400, 1000].entries()) {
         await tap(360, 870);
         assert.ok((await labels()).includes('盾坊升至 ' + (i + 1) + ' 级'));
         await tap(485, 715);

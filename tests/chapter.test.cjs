@@ -346,7 +346,8 @@ test('PROD-04.2 双桥锁江 · 同一好汉在十二个格位的立绘与名牌
             if (text === hero.name + ' 1' && cx === x) calls.label = [cy - y, size];
         };
         app.render();
-        assert.deepEqual(calls.sprite, [width, (width * 8) / 9]);
+        const spriteWidth = width * 1.15;
+        assert.deepEqual(calls.sprite, [spriteWidth, (spriteWidth * 8) / 9]);
         assert.ok(Math.abs(calls.label[0] - width * 0.34) < 1e-6);
         assert.equal(calls.label[1], (width / 2) * 0.43);
         drag(i, b.field);
@@ -1007,4 +1008,44 @@ test('PROD-04.4 忠义堂前 · 三路同时进兵，共守中轴，九座木台
         assert.ok(b.slots[b.field]);
     }
     await require('./field-art.cjs')(b.fieldMap);
+});
+
+test('UX-03 满阵时立绘与相邻名牌分离，空位补人不改变尺寸', () => {
+    const { app } = scene({ guided: true, cleared: 12 });
+    for (let stage = 0; stage < rules.campaign.length; stage++) {
+        app.stage = stage;
+        app.newGame(1);
+        const b = app.b;
+        const frames = [];
+        const labels = [];
+        app.p.art = (key, x, y, w, h) => {
+            if (key === b.c.heroes[0].sprite) frames.push([x, y, w, h]);
+        };
+        app.p.box = (x, y, w, h, color, radius, edge) => {
+            if (radius === 10 && frames.length === labels.length + 1) labels.push(y + h / 2);
+        };
+        const fill = (i) => (b.slots[i] = { kind: 0, id: i + 1, level: 1, cd: 1 });
+        fill(0);
+        app.render();
+        const single = frames[0];
+        frames.length = labels.length = 0;
+        for (let i = 1; i < b.field; i++) fill(i);
+        app.render();
+        assert.equal(frames.length, b.field);
+        assert.deepEqual(frames[0], single);
+        for (let i = 0; i < b.field; i++) {
+            const [x, y, w, h] = frames[i];
+            assert.ok(labels[i] > y + h / 2);
+            for (let j = 0; j < b.field; j++) {
+                if (i === j) continue;
+                const [cx, cy, width, height] = frames[j];
+                assert.ok(
+                    Math.abs(x - cx) >= (w + width) / 2 ||
+                        labels[i] <= cy - height / 2 ||
+                        labels[j] <= y - h / 2,
+                    [stage + 1, i, j].join('/'),
+                );
+            }
+        }
+    }
 });

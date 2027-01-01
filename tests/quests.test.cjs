@@ -190,7 +190,7 @@ test('M3-03 both buildings and two different biographies count once even after u
     assert.equal(claim(p, 'village'), false);
     assert.deepEqual(p.quests.brothers, state(2));
     assert.ok(claim(p, 'brothers'));
-    assert.equal(p.silver, 880);
+    assert.equal(p.silver, 580);
 });
 
 test('M3-03 full balance holds the entire reward until there is room', () => {

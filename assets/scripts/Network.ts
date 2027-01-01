@@ -26,6 +26,7 @@ function resolveEnvironment(): keyof typeof endpoints {
 }
 export const environment = resolveEnvironment();
 export interface Receipt {
+    version?: number;
     id: string;
     level: string;
     cleared: number;
@@ -64,6 +65,22 @@ declare const wx:
           offNetworkStatusChange?(fn: (s: { isConnected: boolean }) => void): void;
           getNetworkType?(options: object): void;
       };
+export function requestConfig() {
+    return new Promise<unknown>((resolve, reject) =>
+        wx!.request({
+            url: endpoints[environment] + '/v1/config/current?schema=1',
+            method: 'GET',
+            timeout: 5000,
+            success: (r: any) => (r.statusCode === 200 ? resolve(r.data) : reject(r.statusCode)),
+            fail: reject,
+        }),
+    );
+}
+export function settlementPayload(row?: Receipt) {
+    if (!row?.version) return row;
+    const { id, version, level, result, waves, durationMs } = row;
+    return { id, version, level, result, waves, durationMs };
+}
 export function request(base: string, row?: Receipt, timeout = 5000, token = '') {
     return new Promise<number>((resolve) => {
         const url = base + (row ? '/v1/settlements' : '/health'),
@@ -75,7 +92,7 @@ export function request(base: string, row?: Receipt, timeout = 5000, token = '')
                 url,
                 method,
                 header: row && token ? { Authorization: 'Bearer ' + token } : {},
-                data: row,
+                data: settlementPayload(row),
                 timeout,
                 success: (r: any) => finish(r.statusCode, r.data),
                 fail: () => resolve(0),
@@ -94,7 +111,7 @@ export function request(base: string, row?: Receipt, timeout = 5000, token = '')
                 finish(x.status, data);
             };
             x.onerror = x.ontimeout = x.onabort = () => resolve(0);
-            x.send(JSON.stringify(row));
+            x.send(JSON.stringify(settlementPayload(row)));
         }
     });
 }
@@ -271,4 +288,21 @@ export class Network {
     wake() {
         if (!this.failures) this.due = 0;
     }
+}
+
+export function startBattle(token: string, level: string, version: number) {
+    return new Promise<string>((resolve, reject) =>
+        wx!.request({
+            url: endpoints[environment] + '/v1/config/start',
+            method: 'POST',
+            timeout: 5000,
+            header: { Authorization: 'Bearer ' + token },
+            data: { level, version },
+            success: (r: any) =>
+                r.statusCode === 200 && r.data?.version === version && /^b-[a-f0-9]{32}$/.test(r.data.id)
+                    ? resolve(r.data.id)
+                    : reject(Error('开局版本确认失败')),
+            fail: reject,
+        }),
+    );
 }

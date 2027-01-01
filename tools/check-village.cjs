@@ -35,14 +35,14 @@ module.exports = async function (page) {
             hall: 2,
             treasury: 2,
             armory: 2,
-            silver: 900,
+            silver: 3000,
         };
         await page.evaluate((p) => localStorage.setItem('ls.progress.5', JSON.stringify(p)), save);
         await open();
-        assert.match(await labels(), /升级\s*·\s*300 两银子/);
+        assert.match(await labels(), /升级\s*·\s*1000 两银子/);
         await shot(w + '-ready');
         await tap(360, 442);
-        assert.match(await labels(), /花费 300 两银子，余下 600 两/);
+        assert.match(await labels(), /花费 1000 两银子，余下 2000 两/);
         await shot(w + '-confirm');
         await tap(235, 715);
         assert.deepEqual(await profile(), save);
@@ -51,11 +51,11 @@ module.exports = async function (page) {
             const text = await labels();
             const effect = ['1100 → 1150', '20 → 30', '100 → 150'][i];
             assert.equal(text.split(effect).length, 3, text);
-            assert.ok(text.includes('余下 ' + (save.silver - 300) + ' 两'));
+            assert.ok(text.includes('余下 ' + (save.silver - 1000) + ' 两'));
             if (i === 1) await shot(w + '-treasury');
             await tap(485, 715);
             save[id]++;
-            save.silver -= 300;
+            save.silver -= 1000;
             await checkSave(save);
         }
         await tap(360, 1080);

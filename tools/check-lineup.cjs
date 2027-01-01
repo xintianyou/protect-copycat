@@ -38,7 +38,7 @@ module.exports = async function checkLineup(page) {
         await tap(360, 975);
         await tap(235, 745);
         assert.deepEqual(await profile(), expected);
-        for (const [i, cost] of [50, 100, 150].entries()) {
+        for (const [i, cost] of [50, 200, 500].entries()) {
             await tap(360, 975);
             assert.ok((await labels()).includes('花费 ' + cost + ' 两'));
             await tap(485, 745);

@@ -13,7 +13,7 @@ async function restart(data, silver) {
     app.page = 'levels';
     app.render();
     console.log('restart', silver, labels());
-    assert.match(labels(), /第30关 · 25波 · 已通关 忠义堂前 重玩获胜可得 465/);
+    assert.match(labels(), /第30关 · 25波 · 已通关 忠义堂前 重玩获胜可得 177/);
     assert.doesNotMatch(labels(), /第\s*31\s*关|下一关|下一章/);
 }
 require('./check-chapter.cjs')({ first: 25, seed: 17, restart });

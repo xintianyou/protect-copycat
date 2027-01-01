@@ -39,7 +39,9 @@ test('RANK-01 offline and refresh from home', async (t) => {
     app.hits.find((h) => h.swipe).swipe(900);
     assert.equal(app.rankOffset, 4);
     assert.match(labels(), /梁山踏浪客18 3 关.*梁山追风侠57 3 关.*我的排名/);
+    assert.doesNotMatch(labels(), /每周一0点重置/);
     await click(360, 136);
+    assert.match(labels(), /每周一0点重置.*我的排名/);
     assert.equal(app.rankWeekly, true);
     assert.doesNotMatch(labels(), /不同胜关数|周一零点|上下滑动/);
     await click(455, 205);

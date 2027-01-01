@@ -1,3 +1,5 @@
+import { AdminController } from './admin';
+import { ConfigController } from './config';
 import { Module, DynamicModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { DatabaseModule } from './database/database.module';
@@ -10,7 +12,10 @@ import { SaveModule } from './save/save.module';
 import { ProfileModule } from './profile/profile.module';
 import { RankModule } from './rank/rank.module';
 import { SettlementsModule } from './settlements/settlements.module';
-@Module({ imports: [HealthModule, SaveModule, ProfileModule, RankModule, SettlementsModule] })
+@Module({
+    controllers: [ConfigController, AdminController],
+    imports: [HealthModule, SaveModule, ProfileModule, RankModule, SettlementsModule],
+})
 export class AppModule {
     static register(db: Pool, sessions: Sessions): DynamicModule {
         return {

@@ -1,3 +1,5 @@
+import { startBattle } from './Network';
+import { OnlineConfig } from './OnlineConfig';
 import { Cloud } from './Cloud';
 import {
     requestRank,
@@ -59,6 +61,7 @@ function localNickname(previous = '') {
 type Destination = 'home' | 'levels' | 'battle';
 // Only transfer navigation and permanent settings, never a battle or its callbacks.
 type Navigation = {
+    configs?: OnlineConfig;
     cloud?: Cloud;
     account?: Account;
     eventId?: string;
@@ -423,6 +426,8 @@ export class Entry extends Component {
             }
         }
     }
+    private configs = new OnlineConfig();
+    private configFailed = false;
     private network = new Network();
     private unwatch?: () => void;
     private networkLabel = '';
@@ -497,6 +502,7 @@ export class Entry extends Component {
             return;
         }
         const next = {
+            configs: this.configs,
             account: this.network.account,
             cloud: this.cloud,
             endless,
@@ -548,6 +554,7 @@ export class Entry extends Component {
         this.rank = undefined;
         this.profileOpen = this.profileBusy = false;
         this.profileError = '';
+        this.configs = new OnlineConfig();
         this.network.account = undefined;
         this.profile = initialProgress([]);
         this.unsaved = false;
@@ -564,6 +571,7 @@ export class Entry extends Component {
         const current = () => this.isValid && generation === this.generation;
         // Returning to level selection must work even if reading levels itself fails.
         if (next) {
+            this.configs = next.configs ?? new OnlineConfig();
             this.cloud = next.cloud;
             this.network.account = next.account;
             this.profile = next.profile;
@@ -579,6 +587,7 @@ export class Entry extends Component {
         try {
             this.cloudFailed = false;
             this.loginFailed = false;
+            this.configFailed = false;
             if (!next && endpoints[environment]) {
                 const account = await login();
                 if (!current()) return;
@@ -592,8 +601,25 @@ export class Entry extends Component {
                 this.network.account = account;
                 this.network.connect(true);
             }
-            const config = await loadCatalog();
+            let config = await loadCatalog();
             if (!current()) return;
+            if (endpoints[environment] && this.network.account) {
+                const online = await this.configs.load(
+                    config,
+                    this.store,
+                    !next || next.page === 'battle',
+                    current,
+                );
+                if (!current()) return;
+                if (!online) {
+                    this.configFailed = true;
+                    this.page = 'error';
+                    this.retry = () => this.loadAll(next);
+                    this.render();
+                    return;
+                }
+                config = online;
+            }
             if (!next) {
                 let profile;
                 if (this.network.account) {
@@ -645,6 +671,23 @@ export class Entry extends Component {
                 if (!current()) return;
                 config.maps = [map];
                 battle = this.flow.createBattle(config, seed);
+                if (endpoints[environment] && this.network.account) {
+                    try {
+                        battle.battleId = await startBattle(
+                            this.network.account.token,
+                            stage.levelId,
+                            config.version,
+                        );
+                    } catch {
+                        if (!current()) return;
+                        this.configFailed = true;
+                        this.page = 'error';
+                        this.retry = () => this.loadAll(next);
+                        this.render();
+                        return;
+                    }
+                    if (!current()) return;
+                }
             }
             const assets = await loadSceneAssets(config, battle);
             if (!current()) return;
@@ -740,6 +783,10 @@ export class Entry extends Component {
     }
     newGame(seed?: number, battle?: Battle) {
         this.stopSounds();
+        if (!battle && endpoints[environment] && this.network.account) {
+            this.navigate('battle', this.endless, this.eventId);
+            return;
+        }
         this.flow.newGame(seed, battle);
     }
     home() {
@@ -841,19 +888,22 @@ export class Entry extends Component {
         else if (this.page === 'error' || this.page === 'reset') {
             const reset = this.page === 'reset';
             p.text(
-                this.cloudFailed
-                    ? '云档读取失败，请联网重试'
-                    : this.loginFailed
-                      ? '微信登录失败，请联网重试'
-                      : reset
-                        ? '本地存档无法读取'
-                        : '资源未加载完成',
+                this.configFailed
+                    ? '配置读取失败，请联网重试'
+                    : this.cloudFailed
+                      ? '云档读取失败，请联网重试'
+                      : this.loginFailed
+                        ? '微信登录失败，请联网重试'
+                        : reset
+                          ? '本地存档无法读取'
+                          : '资源未加载完成',
                 360,
                 540,
                 34,
             );
             button(this, 360, 666, 346, 88, '重新读取', this.retry ?? (() => this.loadAll()));
             if (
+                !this.configFailed &&
                 !this.cloudFailed &&
                 !this.loginFailed &&
                 !reset &&

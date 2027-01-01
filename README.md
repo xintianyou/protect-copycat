@@ -1,5 +1,94 @@
 # 寨主快摇人 · 微信小游戏
 
+**下一项 · [WX-01 微信开发者工具验收](RELEASE-TODO.md#wx)**　ADMIN-02 待同一微信包真机复验。　用户确认第 7～10 关样章、五章 30 关验收、联网、微信登录、云存档及音乐音效均已完成。用户确认 UX-03 四项试玩通过，微信真机体验正常。BAL-01 和 BAL-01.1 暂缓，等大规模真人试玩后再评估。AD-01 暂缓，首发不接广告。
+
+**ADMIN-05 发布前模拟**　用 edit 权限在后台填已保存的草稿编号，点「导出模拟配置」。服务端在同一事务内检查版本、校验草稿并导出线上配置、草稿和地图。线上版本变化后请重新导出。将下载文件放到项目根目录，运行 `npm run compare:release -- simulation-1.json report.json`，按实际编号替换文件名，输出须为新文件。可用 `npm run compare:release -- tests/fixtures/admin05-report.json replay.json` 复跑[示例](tests/fixtures/admin05-report.json)，请保留对应版本的战斗代码。
+
+每关每版用 8 个相同种子、前两名军师、初始五人池和两套策略（入口铺满优先、分散合成优先）各跑 32 局，自动增援，强化选首项。关卡顺序、招募池或军师池不同会中止。报告按线上、草稿、草稿减线上列出胜率（0～1）、场均漏敌、出场首领数和每名出场首领平均剩余血量（击杀计零，未出场为 null），另列各关首胜和重玩银两。收支沿用后台预览，计各关首胜及重玩各一次、任务和活动各一次、两次无尽里程碑和一次无尽首领奖励，扣除全员培养、建筑和专精升满费用。该预算与模拟胜负独立，自动战斗结果仅供版本对照。
+
+**ECO-06 旧档迁移与防重复**　在 server 执行 `npm run build`、`npm run migrate`。仅在切换到服务端经济的维护窗口使用。现有客户端仍本地结算，暂勿批量迁移。先核实 player_saves 中的 v5 云档、玩家 ID 与修订号，再使用已配置数据库环境变量的终端执行 `node dist/legacy.js import 玩家ID 原修订号`。本地独有进度需先同步。已有服务端进度或交易冲突时需人工核对。迁移冻结旧云档，旧端读取切换时快照，修改上传返回 409。已领任务与活动重试返回 legacy=true、amount=0。仅保留当前进行中活动的待领资格。
+
+使用 `node dist/legacy.js restore 玩家ID 原修订号` 恢复备份并冲销入账，修订号递增。新增回执或流水后拒绝自动恢复。独立库 eco06_test 建表后，在根目录运行 `ECO06_TEST=1 NET_HTTP=1 NET_MYSQL=1 node --test tests/legacy.test.cjs tests/cloud.test.cjs`，沿用建库连接变量。[验收结果](docs/eco/06/check.txt)
+
+**ECO-05 任务与限时活动**　在 server 执行 `npm run build` 和 `npm run migrate` 创建 reward_progress。登录后向 `POST /v1/claims` 提交 kind（quest 或 challenge）、target（任务或活动 ID）、version。首次按当前版本判定，活动要求无尽达标结算与领取均在服务器时间的活动期内（含开始、不含截止）。同账号同类型同 ID 只发一次，重试返回原 amount、balance 和 duplicate=true。新一期需换 ID。独立空库迁移后在根目录执行 `MYSQL_DATABASE=eco05_test ECO05_TEST=1 node --test tests/rewards.test.cjs`，连接参数沿用迁移环境。
+
+通关、建筑、培养和重玩读取服务端记录。招募、击杀、合成、零漏怪只累计带有效 actions 的版本锁定结算。可选[回放协议](server/src/rewards.ts)使用默认阵容、军师 0 和对局 ID 末 8 位十六进制种子，支持 [0,帧数]（30 帧/秒）、[1] 招募、[2,源格,目标格] 移动、[3] 开战、[4,增益索引] 选择、[5,格位] 遣散。上限 1500 条、54000 帧。当前客户端仍本地领奖，未接入回放，局外加成和自选阵容尚未纳入回放。无回放时无尽波数沿用 ECO-03 校验。
+
+**ECO-04 招募与升级**　在 server 目录执行 `npm run build` 和 `npm run migrate` 创建 player_growth。带登录凭证请求 `POST /v1/purchases`，提交 id（12～64 位小写字母、数字或连字符）、version、kind、target、level（购买前等级）、cost。hero 指定好汉 ID，未拥有时首次培养即招募。building 指定 hall、treasury 或 armory。shock 指定 lu。成功返回原报价、newLevel、balance 和 duplicate，同单重试返回原快照。报价失效或余额不足返回 409。客户端暂沿用本地养成，尚未切换到此接口。使用已迁移的独立空库，设置 MYSQL_USER、MYSQL_DATABASE=eco04_test 和 ECO04_TEST=1，在根目录执行 `node --test tests/purchases.test.cjs`（需要创建触发器权限）。
+
+**ECO-03 战斗结算**　在 server 目录执行 `npm run build` 和 `npm run migrate`，新增 battle_progress。新版 `POST /v1/settlements` 只提交 id、version、level、result，试炼附 waves，胜利或守住至少一波时附 durationMs。服务端核对玩家、开局版本、解锁进度和最低用时，返回 amount、balance、cleared、best 和 duplicate。重试返回原交易快照。无版本回执仅保留历史兼容，不发银两。
+
+服务端新账户从零开始。客户端仍按本地档显示，客户端购买接入与旧档迁移待 ECO-06。迁移前已有进度的玩家可能遇到跳关拒绝，带金额的旧版锁定对局请求也会被拒绝，暂勿直接切换线上。成绩检查不包含战斗回放。使用迁移后的独立空库，在根目录运行 `MYSQL_DATABASE=eco03_test ECO03_TEST=1 node --test tests/releases.test.cjs`，其余 MYSQL_* 连接参数沿用迁移环境。
+
+**ECO-02 账户与流水**　在 server 目录运行 `npm run build` 和 `npm run migrate` 建立 silver_accounts 与 silver_ledger。仅服务端调用 [postSilver](server/src/silver.ts)，首次记账从零开始。同一玩家的业务 ID 必须稳定且带业务前缀，重试返回原交易的前后余额。关联写入使用回调提供的同一事务连接，只在首次记账时执行。旧档迁移见 ECO-06。
+
+在独立 MySQL 库 `eco02_test` 完成上述迁移后，保留相同的 MYSQL_* 环境变量，在仓库根目录运行 `ECO02_TEST=1 node --test tests/silver.test.cjs`。每次测试使用随机玩家并保留流水。
+
+**ECO-01 经济配置**　沿用 CFG 的完整版本发布与回滚。关卡用 `stages[].firstRewards` 和 `repeatRewards`，聚宝阁每级重玩加成用 `village.treasury.perLevel`。任务与活动用 `quests[].silver` 和 `challenge.silver`。招募与培养共用 `trainingCosts`，建筑与专精分别用 `village` 下各建筑的 `costs` 和 `shockMastery.costs`。
+
+试炼每逢第 5 波的倍数发 `tuning["endless.milestoneSilver"]`，每逢第 10 波的倍数再加 `tuning["endless.bossSilver"]`。两项均为 1～999999 的整数，省略时各为 5 两。仅按本局配置计算超过旧纪录的部分。例如两项设为 7 和 11，从第 5 波提高到第 15 波，新增 18 + 7 = 25 两。[版本与收支测试](tests/config.test.cjs)
+
+**ADMIN-01 管理接口**　默认无账号。每人用 `node -e "const c=require('node:crypto'),k=c.randomBytes(32).toString('hex'); console.log(k,c.createHash('sha256').update(k).digest('hex'))"` 在安全终端生成登录密钥和摘要。密钥单独保管，服务端环境变量示例为 `ADMIN_ACCOUNTS='[{"name":"reader","digest":"替换为第二列摘要","permissions":["view"]}]'`。账号名限小写字母、数字、下划线和短横线，最长 48 位。更改后重启服务。仅经 HTTPS 对外提供接口，限制管理网段，数据库及下方 CLI 权限限运维人员。
+
+**ADMIN-02 战斗配置管理**　部署时将 [admin.html](server/admin.html) 放在服务端 dist 同级。浏览器打开同源 `/v1/admin`，用 view 读取线上配置及下一版本号（POST current，传 `{}`）。页面编辑需同时具备 view 和 edit。选关和波次后可直接修改基础值、全局、章节及单关倍率，同类敌人共享对应倍率。下方分类编辑技能、波次、建筑等参数。预览按一级无增益计算，移速显示至六位小数。
+
+保存后按编号校验并查看差异。发布人用 publish 发布指定草稿，回滚人用 rollback 填写历史版本号恢复。操作后重新读取线上配置。复测需使用空的独立库 admin02_test，先迁移并编译服务端和测试，再执行 `ADMIN02_TEST=1 node --test tests/admin-battle.test.cjs`，需本机 Chrome。尚未部署或用同一微信包复验。
+
+**ADMIN-04 每日运营数据**　用有 view 权限的账号打开 `/v1/admin`，按北京时间自然日、配置版本、关卡查询。可勾选「仅查上方玩家」复用流水查询的 64 位标识。仅统计有开局记录的对局，活跃按玩家去重，合计不能直接相加。通关率为主线胜局数除以主线已结算局数，无分母时显示 —。流失分布以当日所选版本中每人最后一次开局为准，同毫秒取 ID 较大者，先选末局再筛关卡。分别列出主线末局战败和末局未结算，后者含试炼和进行中的对局，迟到回执会更新历史数据，不能据此判定玩家永久流失。银两按流水入账日和版本统计正向产出、负向消耗绝对值，排除旧档迁移和回滚。战斗收益归属开局关卡，其他收支仅列在全部关卡的「非关卡」行。
+
+**ADMIN-03 经济与活动管理（ECO-07）**　在同一管理页调整关卡、试炼、任务和活动奖励，以及好汉、建筑、震击专精价格。活动起止使用北京时间，如 `2027-01-05T00:00:00+08:00`，含开始、不含结束。调整波数和时间沿用原活动 ID，已领取者不会重领。收支预览比较读取时的线上值与本地编辑值，每关首胜、重玩各一次，试炼首次达 10 波，任务、成就与活动各一次，全部升满，不计重玩建筑加成与余额上限。发布前用草稿编号核对差异。
+
+玩家流水用 view 权限调用 `ledger`，传 player（64 位小写十六进制玩家标识），按序号倒序每页 50 条。下一页将 next 作为 before 传入，balance 为 null 表示无账户。复测在独立空库 admin03_test 迁移后运行 `ADMIN03_TEST=1 node --test tests/admin-economy.test.cjs`，编译及 Chrome 要求同 ADMIN-02。
+
+所有操作向 `/v1/admin/<操作>` POST JSON。login 用 `Authorization: Bearer <登录密钥>` 和 `{}`，随后用返回的 token 替换密钥。单进程内每人仅最新会话有效，30 分钟过期，logout 传 `{}`，重启清空会话。
+
+| 权限 | 操作与请求体 |
+| --- | --- |
+| view | current、ledger、diff，其中 diff 传 `{"id":1}`，history 传 `{}` 或筛选条件 |
+| edit | draft 传 `{"rules":完整配置对象}`，validate 传草稿 id |
+| publish | publish 传 `{"id":1}` |
+| rollback | rollback 传 `{"version":69}` |
+
+history 可组合传 actor（如 `admin/reader`）、version（目标版本）、from 和 until（毫秒时间戳，含起点不含终点）。按事件 id 倒序每页最多 20 条，下一页传 beforeId 为上页末条 id。changes 给出相对操作时线上版本的字段差异。独立空库 `admin01_test` 迁移后在根目录执行 `ADMIN01_TEST=1 node --test tests/admin.test.cjs`。
+
+**CFG-04 发布与回滚**　先在 server 目录执行 `npm run build`、`npm run migrate` 并上线服务，再更新微信包。使用有库权限的本机账号运行以下命令。草稿文件为完整 rules 对象，version 填历史最高发布号加一，首次为 70。将示例中的 1 替换成 draft 返回的 id。
+
+```sh
+cd server
+node --env-file-if-exists=.env dist/releases.js draft /path/to/rules.json
+node --env-file-if-exists=.env dist/releases.js diff 1
+node --env-file-if-exists=.env dist/releases.js validate 1
+node --env-file-if-exists=.env dist/releases.js publish 1
+node --env-file-if-exists=.env dist/releases.js history
+node --env-file-if-exists=.env dist/releases.js rollback 69
+```
+
+[发布工具](server/src/releases.ts)记录草稿、发布和回滚的系统用户名与时间。发布时重新校验草稿及基准版本，回滚保留已发布的快照，后续版本号继续递增。69 由随包种子提供。在线开局通过带登录凭证的 `POST /v1/config/start` 提交 level 和 version，服务端只接受当前版本。缓存也需确认，冲突或断网时点击“重新读取”。结算沿用返回的对局 id 和版本，保留旧客户端无版本回执兼容。新版结算协议见 ECO-03。[独立库验收](tests/releases.test.cjs)需已迁移的空库 `MYSQL_DATABASE=cfg04_test` 及 `CFG04_TEST=1`。
+
+**CFG-03 战斗数值配置化**　配置 69 保持原值。新版本可在 rules 顶层增加可选的 `tuning` 对象。以下为[固定种子测试](tests/tuning.test.cjs)用例。
+
+```json
+{
+    "tuning": {
+        "chapter3.normal.hp": 0.9,
+        "tiger-defense.boss.hp": 0.85,
+        "global.lu.damage": 1.25
+    }
+}
+```
+
+- 倍率按 `global`、`chapter1` 至 `chapter5`、关卡 levelId 相乘，缺省为 1，单项大于 0 且不超过 10。无限试炼只用全局和 `endless`。支持 `normal.hp`、`elite.hp`、`boss.hp`、`speed`、`armor`、`reward` 和 `好汉ID.damage`。血量含波次成长、基础攻击含培养，整数属性叠完倍率四舍五入，速度保留小数。战斗加成后沿用原有伤害与铜钱向下取整。
+- 关卡 waves 每行一波，最多 100 波，末波一名首领。`关卡ID.interval` 为批次间隔秒数，省略则按 span 平摊。`关卡ID.bossAt` 为末波开始后的秒数，范围为 0 至 span。
+- `weight.强化ID` 为正权重，默认 1，三选一不重复抽取。`trainingLimit` 为 1 至 3，降低时保留已购等级，震击专精仍需原培养三级才能购买。`endless.linear`、`endless.threshold`、`endless.quadratic`、`endless.bossQuadratic` 分别控制每波血量增长、二次增长起点（从零计波）、普通与首领二次增长系数。其余基础参数沿用 [levels.json](assets/resources/levels.json)。
+
+**CFG-02 客户端加载与缓存**　发布微信包前先部署 CFG-01 接口。微信登录后、每次开局及重新挑战时拉取当前配置，超时为 5 秒。客户端按内置资源和规则校验完整返回值，通过后按环境与玩家缓存到 `ls.config.1`。请求失败或内容无效时重新校验最近成功的副本。没有可用副本时显示“配置读取失败，请联网重试”，暂停在线开局与结算。Web 离线预览继续读取包内 levels.json。[加载逻辑](assets/scripts/OnlineConfig.ts) · [场景测试](tests/loading.test.cjs)
+
+**CFG-01 配置读取**　服务启动时用游戏校验逻辑和本地地图检查[配置 69](server/src/config-69.json)，失败则停止启动。公开接口 `GET /v1/config/current?schema=1` 和 `GET /v1/config/69?schema=1` 均返回 `{schema, version, rules}`。schema 是客户端支持的配置格式，省略时默认 1，格式不兼容返回 409，版本号格式错误返回 400，未收录版本返回 404。初始版本为 69，地图资源仍随包分发。发布和回滚见 CFG-04。[接口与异常输入测试](tests/config.test.cjs)
+
+**BAL-02 局外银两（配置 69）**　前六关不变，第 7～30 关首胜从 360 两逐关增加 10 两，重玩基础奖励为首胜的 30%。五章首胜分别为 1,350、2,310、2,670、3,030、3,390 两。七人培养含招募共 5,250 两，三座建筑共 4,500 两，震击专精共 1,500 两。仅计首胜，第 28 关首次足够全部升满，30 关结余 1,500 两。旧档保留余额和等级。
+
+**战场人物**　宽松格位的好汉放大 15%，密集格位按间距同步缩小人物和名牌。储备栏、拖放范围保持不变。[水车湾满阵](docs/v13/ux-03/mill-fit-8.png) · [双桥锁江满阵](docs/v13/ux-03/hero-size.png)
+
 **微信请求地址**　[Network.ts](assets/scripts/Network.ts) 中的生产地址为 `https://protect-copycat.lfc.pub`。微信真机和开发者工具（`build/wechatgame-m5`）默认使用微信登录并访问生产数据，Web 预览保持离线。请在微信公众平台确认该域名已加入 request 合法域名。
 
 **NestJS 11 + TypeScript 服务端**　使用 Node.js 22.9+ 和 MySQL 8，在 MySQL 中先创建空库或指定已有游戏库。首次部署在仓库根目录执行 `cp -n server/.env.example server/.env`，填好数据库连接、小游戏 WX_APPID 和 WX_SECRET，也可直接注入环境变量。升级前备份已有库。
@@ -21,7 +110,7 @@ npm run deploy
 npm run server
 ```
 
-这条命令按 server/package-lock.json 安装服务端依赖（含 Nest CLI 和 TypeScript），将 [server/src](server/src) 编译到 server/dist，执行建表和旧玩家资料字段升级，然后前台启动。迁移账号需要建表和修改表权限。另开终端执行 `curl -fsS http://127.0.0.1:8787/health` 应返回 `{"ok":true}`。日常重启或进程管理器使用 `npm --prefix server start`，使用已编译产物，跳过安装、编译和迁移。会话保存在内存中，保持单实例，重启后需重新登录。精简部署保留根 package.json、server/ 和 assets/resources/levels.json 的相对路径，排行榜依赖该关卡表。修改 PORT 时同步更新 Nginx。
+这条命令按 server/package-lock.json 安装服务端依赖（含 Nest CLI 和 TypeScript），将 [server/src](server/src) 编译到 server/dist，执行建表和旧玩家资料字段升级，然后前台启动。迁移账号需要建表和修改表权限。另开终端执行 `curl -fsS http://127.0.0.1:8787/health` 应返回 `{"ok":true}`。日常重启或进程管理器使用 `npm --prefix server start`，使用已编译产物，跳过安装、编译和迁移。会话保存在内存中，保持单实例，重启后需重新登录。精简部署保留根 package.json、server/、assets/scripts/ 和 assets/resources/maps/ 的相对路径。服务端构建先将共享校验代码编译到 server/compiled-rules/，修改共享脚本后需重新构建。排行榜和结算使用服务端快照中的关卡顺序。修改 PORT 时同步更新 Nginx。
 
 开发入口为 [main.ts](server/src/main.ts)，由 [AppModule](server/src/app.module.ts) 组合 auth、profile、save、rank、settlements、health 六个模块，各自包含 Controller、Service 和 Module。database 管理连接池及迁移。首次运行后在根目录执行 `npm --prefix server run start:dev` 可监听源码变化，运行前先停掉同端口服务。单独编译用 `npm --prefix server run build`，根目录 `npm test` 也会先编译服务端。
 
@@ -37,13 +126,12 @@ npm run server
 
 **[上线前制作清单](RELEASE-TODO.md)**　首发须完成[五章共 30 关](RELEASE-TODO.md#campaign-30)及[联网、微信登录、云存档、玩家资料、排行榜](RELEASE-TODO.md#online)。五章 30 关已可玩，联网和微信登录已通过本地联调，微信真机待测。
 
-**下一项 · [UX-03 新玩家试玩](RELEASE-TODO.md#ux-03)**　首发不接广告。上线后开通流量主并取得广告位 ID，再开展 [AD-01](RELEASE-TODO.md#ad-01)。BAL-01.1 待真人复测。
 
 **[AUDIO-01 音乐与音效](docs/audio/01/README.md)**　[普通战斗](assets/resources/musicBattle.mp3)每 96 秒循环，弹拨、竹笛和弦乐轮换。[首领战](assets/resources/musicBoss.mp3)每 32 秒循环。首领进退、切后台或系统中断后各曲从暂停处续播，短音效不重放。结算和重试清除进度。用 `python3 tools/check-audio.py` 核对循环与混音，重建 Web 后运行 `npm run check:preview -- --sound` 验证播放位置。微信真机待验。
 
 **NET-01 / AUTH-01 本地模拟账号**　只在微信开发者工具中启用。启动本地服务 `bash tools/wx-local.sh`，在开发者工具控制台执行 `wx.setStorageSync("liangshan.localApi", true)` 后重新编译。恢复生产环境时执行 `wx.removeStorageSync("liangshan.localApi")` 并重新编译。真机忽略该开关。
 
-**[RANK-01 周榜与历史总榜](docs/rank/02/README.md)**　闯关按不同胜关数，再比各关最快用时之和。无尽按最高守住波数，再比守完这些波的最短用时。同分同速并列，名次按 1、1、3 计算，前三名共享对应奖牌。周榜按服务器收件时间统计，北京时间周一零点重置。未计时成绩排在同分计时成绩之后。补位玩家使用固定模拟用时，真实玩家的旧成绩不补造用时。榜单可上下滑动。
+**[RANK-01 周榜与历史总榜](docs/rank/02/README.md)**　点击榜单顶部标签可切换周榜和历史总榜，文字两侧的留白也可点击。闯关按不同胜关数，再比各关最快用时之和。无尽按最高守住波数，再比守完这些波的最短用时。同分同速并列，名次按 1、1、3 计算，前三名共享对应奖牌。周榜按服务器收件时间统计，北京时间周一零点重置。仅周榜列表下方显示“每周一0点重置”。未计时成绩排在同分计时成绩之后。补位玩家使用固定模拟用时，真实玩家的旧成绩不补造用时。榜单可上下滑动。
 
 **GUIDE-01 / PROFILE-02 微信离线资料**　微信真机离线新档直进首关，暂停放弃回首页即弹「初入梁山」。已有进度直接进首页时也会补弹。未确认重启优先补弹，确认后仅本机保存，不分配联网 ID，不展示排行榜。[模拟场景与网络测试](docs/profile/02/offline.log)通过 94 项、跳过 3 项，[微信构建](docs/profile/02/offline-build.log)通过 207 项资源检查。实体设备待复测。
 
@@ -411,7 +499,7 @@ ART-01～03 记录原型素材接入、动作时点和音效功能。首发范�
 | 梁山聚义 | 300 两 | 90 两 |
 | 两赢童贯 | 350 两 | 105 两 |
 
-[忠义堂、聚宝阁和盾坊](docs/v13/m5-06/village.png)均从 0 级开始，升到 1、2、3 级分别花费 100、200、300 两。点升级后[确认花费](docs/v13/m5-06/confirm.png)。忠义堂每级增加 50 点寨门耐久，首领抵门仍直接失败。聚宝阁每级给重玩胜利额外增加 10 两。奖励、成本和增量均为首轮试算，可在 [levels.json](assets/resources/levels.json) 调整。
+[忠义堂、聚宝阁和盾坊](docs/v13/m5-06/village.png)均从 0 级开始，升到 1、2、3 级分别花费 100、400、1,000 两。点升级后[确认花费](docs/v13/m5-06/confirm.png)。忠义堂每级增加 50 点寨门耐久，首领抵门仍直接失败。聚宝阁每级给重玩胜利额外增加 10 两。奖励、成本和增量均为首轮试算，可在 [levels.json](assets/resources/levels.json) 调整。
 
 ### 出战阵容
 
@@ -446,9 +534,9 @@ ART-01～03 记录原型素材接入、动作时点和音效功能。首发范�
 
 在[首页](docs/jyt/01/home.png)点「聚义堂」，从[七人列表](docs/jyt/01/list.png)查看技能、射程和下一级攻击。新档直接拥有鲁智深、林冲、武松、花荣和李逵，可以入阵、读小传。五人初始培养 0 级，升至 1 级每人 50 两。
 
-选[史进](docs/prod/03-4/currency/jyt-shi-jin-confirm.png)或[秦明](docs/jyt/01/qin-ming-confirm.png)，点「永久招募」再确认，每人 50 两，含小传和 1 级培养。招募后阵容保持不变。所有好汉升至 2 级另付 100 两，升至 3 级另付 150 两。银两与梁山建设共用。确认后立即存档，取消或在确认前切后台不会扣费。
+选[史进](docs/prod/03-4/currency/jyt-shi-jin-confirm.png)或[秦明](docs/jyt/01/qin-ming-confirm.png)，点「永久招募」再确认，每人 50 两，含小传和 1 级培养。招募后阵容保持不变。所有好汉升至 2 级另付 200 两，升至 3 级另付 500 两。银两与梁山建设共用。确认后立即存档，取消或在确认前切后台不会扣费。
 
-鲁智深普通培养满级后，在同一页花 200、250 两升级[震击专精](docs/v13/m5-07/confirm.png)。每级增加 5 点震击半径，仍需在射程 167 内，最多命中 6 人。主线和试炼均生效，换下后保留等级。
+鲁智深普通培养满级后，在同一页花 500、1,000 两升级[震击专精](docs/v13/m5-07/confirm.png)。每级增加 5 点震击半径，仍需在射程 167 内，最多命中 6 人。主线和试炼均生效，换下后保留等级。
 
 | 好汉 | 每级增加的基础攻击 | 未培养 → 满级 |
 |---|---:|---:|
@@ -620,7 +708,7 @@ npm run --silent compare:balance
 
 **[射程与跨图布阵对照](docs/v13/m2-acceptance.md#ux-02)**　运行 `npm run --silent compare:ranges` 比较七组射程的逐格覆盖、固定波次命中和历史四项强化池的黄泥冈七波结果。运行 `npm run --silent compare:maps` 输出[配置 22 四局明细](docs/v13/m4-09/maps.json)，可与[配置 9 历史结果](docs/v13/ux-02/maps.json)对照。固定第二关第 7 波，武松在黄泥冈后移能拦下首领，在盘山古道留在前段能提前约 6.07 秒击杀首领。追加 `-- --m2-05` 可复现[配置 8 基线](docs/v13/m2-05.md)。对照只使用内存副本。
 
-**[UX-03 难度和合成节奏](docs/v13/ux-03/README.md)**　运行 `npm run --silent compare:balance` 输出[分组统计](docs/v13/ux-03/summary.json)，追加 `-- --csv` 输出[逐局明细](docs/v13/ux-03/runs.csv)。当前四位军师与四种布阵共用 100 个种子。历史记录使用两位军师。配置 9 即时补员的首关 800 局均在 180～300 秒内完成，全部达到三级。优先合成时四级出现率为 59.75%，先铺满时为 6.50%。仅靠开局五人，三关胜率逐关下降。正式配置未调整。真人样本 0 人，待按[观察表](docs/v13/ux-03/playtest.csv)单独采样。WX-01 微信开发者工具复测结果待回填。
+**[UX-03 难度和合成节奏](docs/v13/ux-03/README.md)**　运行 `npm run --silent compare:balance` 输出[分组统计](docs/v13/ux-03/summary.json)，追加 `-- --csv` 输出[逐局明细](docs/v13/ux-03/runs.csv)。当前四位军师与四种布阵共用 100 个种子。历史记录使用两位军师。配置 9 即时补员的首关 800 局均在 180～300 秒内完成，全部达到三级。优先合成时四级出现率为 59.75%，先铺满时为 6.50%。仅靠开局五人，三关胜率逐关下降。正式配置未调整。当时真人样本 0 人，后续可按[观察表](docs/v13/ux-03/playtest.csv)单独采样。WX-01 微信开发者工具复测结果待回填。
 
 本地测试构建供桌面 Chrome 验证触摸和布局。测试脚本仅监听本机回环地址，使用临时浏览器上下文，退出后关闭服务。短测试生成截图，完整测试约需 4 分钟，模拟触摸完成首关，断言胜利、重载后的通关进度、引导状态及试玩记录。测试用时间戳固定随机种子，正式游戏每局按实际时间生成。自动点击依赖固定布局与时序，调整节奏、设备尺寸或 UI 后需同步调整脚本。截图位于 `logs/`。参见[验收记录](docs/v13/m1-report.md)。打开 Creator 后可另用 `node tools/check-editor.cjs` 检查编辑器预览，需先创建 logs 目录。
 

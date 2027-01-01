@@ -18,13 +18,21 @@ export class RequestGuard implements CanActivate {
         const req = context.switchToHttp().getRequest<PlayerRequest>();
         if (req.method === 'GET' || req.method === 'HEAD') return true;
         const path = req.route.path;
-        if (path !== '/v1/login') {
+        const admin = path === '/v1/admin/:action';
+        if (!admin && path !== '/v1/login') {
             const player = this.sessions.owner(req.headers.authorization);
             if (!player) throw new UnauthorizedException();
             req.player = player;
         }
         // Some game clients send JSON as plain text. Limit it before parsing.
-        const limit = path === '/v1/save' ? 131072 : 2048;
+        const limit =
+            admin && req.params.action === 'draft'
+                ? 262144
+                : path === '/v1/save'
+                  ? 131072
+                  : path === '/v1/settlements'
+                    ? 32768
+                    : 2048;
         let body = '';
         req.setEncoding('utf8');
         for await (const chunk of req.iterator({ destroyOnReturn: false })) {

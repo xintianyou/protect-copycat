@@ -152,7 +152,7 @@ test('M3-01 invalid balances and building levels fall back without overwriting t
 test('M3-01 both buildings charge the configured cost once, stop at level three and respect the silver cap', () => {
     const p = fresh();
     for (const id of ['hall', 'treasury']) {
-        for (const [level, cost] of [100, 200, 300].entries()) {
+        for (const [level, cost] of [100, 400, 1000].entries()) {
             p.silver = cost - 1;
             assert.equal(upgrade(p, rules.village, id), false);
             assert.equal(p.silver, cost - 1);
@@ -200,7 +200,7 @@ test('M3-01 home → confirm, cancel, background, upgrade, battle, replay, retry
         tap([485, 715]);
         tap([485, 715]);
     }
-    assert.match(labels(), /升级需 200 两银子，还差 200 两/);
+    assert.match(labels(), /升级需 400 两银子，还差 400 两/);
     assert.equal(app.profile.silver, 0);
     assert.equal(data.get(main), data.get(backup));
     tap([360, 1080]);
@@ -246,7 +246,7 @@ test('M5-06 second victory unlocks armory, any two distinct buildings earn villa
         settleBattle(p, b);
     }
     assert.equal(p.cleared, 2);
-    for (const [index, cost] of [100, 200, 300].entries()) {
+    for (const [index, cost] of [100, 400, 1000].entries()) {
         p.silver = cost - 1;
         assert.equal(buy(), false);
         assert.equal(p.silver, cost - 1);
@@ -268,7 +268,7 @@ test('M5-06 old v5, restart, corrupt armory and locked saves', () => {
         ...fresh(),
         cleared: 2,
         unlocked: rules.campaign.slice(0, 3),
-        silver: 700,
+        silver: 1600,
         treasury: 2,
         endlessBest: 12,
     };
@@ -319,4 +319,26 @@ test('M5-06 campaign and endless add armory, Zhu and Wall once, boss bypasses sh
             assert.equal(start().shield, shield);
         }
     }
+});
+
+test('BAL-02 campaign income and full upgrade budget', () => {
+    const { rewardFor } = require('../temp/test/Growth.js');
+    const { train } = require('../temp/test/Training.js');
+    const p = fresh();
+    for (let i = 0; i < 30; i++) {
+        const first = rewardFor(rules, p, i).amount;
+        assert.equal(first, i < 6 ? 100 + 50 * i : 360 + 10 * (i - 6));
+        p.silver += first;
+        p.cleared++;
+        assert.equal(rewardFor(rules, p, i).amount, first * 0.3);
+        if (p.cleared % 6 === 0) assert.equal(p.silver, [1350, 3660, 6330, 9360, 12750][p.cleared / 6 - 1]);
+    }
+    for (const id of Object.keys(rules.village))
+        for (let level = 0; level < 3; level++) assert.ok(upgrade(p, rules.village, id));
+    for (const { heroId } of rules.heroes)
+        for (const [level, cost] of rules.trainingCosts.entries())
+            assert.ok(train(p, rules, { heroId, level, cost }));
+    for (const [level, cost] of rules.shockMastery.costs.entries())
+        assert.ok(train(p, rules, { heroId: 'lu', level, cost, shock: true }));
+    assert.equal(p.silver, 1500);
 });

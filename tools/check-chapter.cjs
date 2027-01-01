@@ -14,7 +14,7 @@ module.exports = async function checkChapter({
 }) {
     const start = first - 1,
         end = start + 5;
-    const reward = (i) => 100 + 50 * i;
+    const reward = (i) => Math.min(100 + 50 * i, 300 + 10 * i);
     const replay = reward(end) * 0.3;
     const fresh = first === 1;
     const { app, tap, drag, data, labels } = fresh
@@ -132,8 +132,8 @@ module.exports = async function checkChapter({
         if (restart && i === end) {
             assert.equal(r.campaign.length, 30);
             for (const [message, silver] of [
-                ['首次', 8550],
-                ['再次', 9015],
+                ['首次', 3390],
+                ['再次', 3567],
             ]) {
                 if (message === '再次') {
                     retry(s);

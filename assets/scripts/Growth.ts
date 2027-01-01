@@ -80,3 +80,13 @@ export function rewardFor(c: Rules, p: Estate & { cleared: number }, stage: numb
     const amount = Math.min(base + bonus, maxSilver - p.silver);
     return { first, base, bonus, amount };
 }
+
+// Price only newly reached milestones using the battle's configuration.
+export function endlessGain(previous: number, best: number, tuning?: Rules['tuning']) {
+    if (best <= previous) return 0;
+    const crossed = (interval: number) => Math.floor(best / interval) - Math.floor(previous / interval);
+    return (
+        crossed(5) * (tuning?.['endless.milestoneSilver'] ?? 5) +
+        crossed(10) * (tuning?.['endless.bossSilver'] ?? 5)
+    );
+}

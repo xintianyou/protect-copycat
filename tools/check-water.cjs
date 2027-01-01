@@ -11,7 +11,7 @@ async function verifyNext(data) {
     assert.equal(app.page, 'home');
     assert.equal(app.stage, 12);
     assert.equal(app.profile.cleared, 12);
-    assert.equal(app.profile.silver, 3150);
+    assert.equal(app.profile.silver, 2310);
     assert.deepEqual(app.profile.unlocked, rules.campaign.slice(0, 13));
     app.navigate('levels');
     app.render();

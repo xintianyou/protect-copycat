@@ -22,3 +22,85 @@ CREATE TABLE IF NOT EXISTS player_profiles (
     candidate VARCHAR(32),
     avatar VARCHAR(32) NOT NULL DEFAULT 'lu'
 ) ENGINE=InnoDB AUTO_INCREMENT=100001 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS config_events (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    action ENUM('draft','publish','rollback') NOT NULL,
+    actor VARCHAR(128) NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    source_id INT UNSIGNED,
+    payload MEDIUMTEXT,
+    created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX(version,action)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS config_head (
+    singleton TINYINT PRIMARY KEY,
+    version INT UNSIGNED NOT NULL,
+    highest INT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+INSERT IGNORE INTO config_head VALUES (1,69,69);
+
+CREATE TABLE IF NOT EXISTS battle_versions (
+    id CHAR(34) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    level VARCHAR(80) NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS silver_accounts (
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    balance BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    CHECK (balance <= 9007199254740991)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS silver_ledger (
+    seq BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    business_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    reason VARCHAR(64) NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    delta BIGINT NOT NULL,
+    balance_before BIGINT UNSIGNED NOT NULL,
+    balance_after BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE(player,business_id),
+    INDEX(player,seq),
+    FOREIGN KEY(player) REFERENCES silver_accounts(player),
+    CHECK (delta <> 0 AND CAST(balance_before AS SIGNED) + delta = balance_after)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS battle_progress (
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    cleared TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    treasury TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    best INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS player_growth (
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    training JSON NOT NULL,
+    shock TINYINT UNSIGNED NOT NULL,
+    hall TINYINT UNSIGNED NOT NULL,
+    armory TINYINT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reward_progress (
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    counters JSON NOT NULL,
+    challenges JSON NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS legacy_imports (
+    player CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    revision BIGINT UNSIGNED NOT NULL,
+    body MEDIUMTEXT NOT NULL,
+    digest CHAR(64) NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    claims JSON NOT NULL,
+    receipts BIGINT UNSIGNED NOT NULL,
+    postings BIGINT UNSIGNED NOT NULL,
+    restored BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY(player,revision)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

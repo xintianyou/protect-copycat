@@ -2,7 +2,7 @@ import { Receipt, validReceipt, environment, endpoints } from './Network';
 import { ChallengeLog, validChallenges, Quest, QuestLog, updateQuests, validQuests } from './Quests';
 import { validShock, Training, validTraining, trainedHeroes, Swap, validSwap, validLineup } from './Training';
 import type { Battle, Rules } from './Battle';
-import { Estate, gateHealth, maxSilver, rewardFor, validEstate } from './Growth';
+import { Estate, endlessGain, gateHealth, maxSilver, rewardFor, validEstate } from './Growth';
 
 const mergeStates = ['pending', 'shown', 'skipped', 'merged'] as const;
 export interface Progress extends Estate {
@@ -91,21 +91,17 @@ export function complete(p: Progress, campaign: string[], stage: number) {
     return p.unlocked.length > before;
 }
 // At loss the zero-based wave index counts fully defended waves.
-// Every fifth wave pays 5 silver, with another 5 for a boss wave.
-function cumulativeSilver(waves: number) {
-    return 5 * (Math.floor(waves / 5) + Math.floor(waves / 10));
-}
-export function nextMilestone(best: number) {
+export function nextMilestone(best: number, tuning?: Rules['tuning']) {
     const wave = best - (best % 5) + 5;
-    return { wave, amount: cumulativeSilver(wave) - cumulativeSilver(best) };
+    return { wave, amount: endlessGain(best, wave, tuning) };
 }
 function validBest(value: number | undefined) {
     return value === undefined || (Number.isSafeInteger(value) && value! >= 0);
 }
-function settleEndless(p: Progress, defended: number) {
+function settleEndless(p: Progress, defended: number, tuning: Rules['tuning']) {
     const previous = p.endlessBest ?? 0;
     const best = Math.max(previous, defended);
-    const base = cumulativeSilver(best) - cumulativeSilver(previous);
+    const base = endlessGain(previous, best, tuning);
     const amount = Math.min(base, maxSilver - p.silver);
     if (best > previous) p.endlessBest = best;
     p.silver += amount;
@@ -138,12 +134,14 @@ export function settleBattle(p: Progress, b: Battle, sync = !!endpoints[environm
     if (sync && settlements.has(b)) {
         p.pendingEnv = environment;
         (p.pending ??= []).push({
+            ...(b.battleId ? { version: b.c.version } : {}),
             id:
+                b.battleId ??
                 Date.now().toString(36) +
-                '-' +
-                Math.random().toString(36).slice(2) +
-                '-' +
-                Math.random().toString(36).slice(2),
+                    '-' +
+                    Math.random().toString(36).slice(2) +
+                    '-' +
+                    Math.random().toString(36).slice(2),
             level: b.level.levelId,
             ...(b.defendedSeconds > 0 && (b.endless || b.mode === 'win')
                 ? { durationMs: Math.round(b.defendedSeconds * 1000) }
@@ -159,7 +157,8 @@ export function settleBattle(p: Progress, b: Battle, sync = !!endpoints[environm
 function applySettlement(p: Progress, b: Battle) {
     if (!b.over || settlements.has(b)) return;
     if (b.endless) {
-        if (b.mode === 'loss') settlements.set(b, { endless: settleEndless(p, b.wave), questGains: {} });
+        if (b.mode === 'loss')
+            settlements.set(b, { endless: settleEndless(p, b.wave, b.c.tuning), questGains: {} });
         return;
     }
     if (

@@ -113,6 +113,7 @@ function scene(
         './Growth': require('../temp/test/Growth.js'),
         './Progress': require('../temp/test/Progress.js'),
         './Network': require('../temp/test/Network.js'),
+        './OnlineConfig': require('../temp/test/OnlineConfig.js'),
         './Cloud': require('../temp/test/Cloud.js'),
     };
     const exports = {};

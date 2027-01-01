@@ -36,7 +36,7 @@ test('JYT-01 five starters have their stories before training, with no wallet, s
 });
 
 test('JYT-01 cancelling, hiding, replaying a stale confirmation and double touch cannot buy twice or spend on training', () => {
-    const { app, tap, touch, events, labels, data } = scene({ silver: 200 });
+    const { app, tap, touch, events, labels, data } = scene({ silver: 300 });
     app.home();
     app.render();
     tap([496, 1155]);
@@ -51,22 +51,22 @@ test('JYT-01 cancelling, hiding, replaying a stale confirmation and double touch
     events.hide();
     events.show();
     tap(yes);
-    assert.equal(app.profile.silver, 200);
+    assert.equal(app.profile.silver, 300);
     assert.deepEqual(app.profile.training, {});
     tap([360, 1096]);
     tap([360, 983]);
     tap(buy);
     stale();
-    assert.equal(app.profile.silver, 200);
+    assert.equal(app.profile.silver, 300);
     touch('down', yes, 1);
     touch('down', yes, 2);
     touch('up', yes, 1);
     touch('up', yes, 2);
     tap(yes);
-    assert.match(labels(), /已拥有.*培养升至 2 级.*100 两/);
+    assert.match(labels(), /已拥有.*培养升至 2 级.*200 两/);
     assert.doesNotMatch(labels(), /永久招募/);
     assert.deepEqual(app.profile.training, { 'qin-ming': 1 });
-    assert.equal(app.profile.silver, 150);
+    assert.equal(app.profile.silver, 250);
     assert.equal(app.profile.quests.brothers.progress, 1);
     assert.equal(data.get(key), data.get(key + '.backup'));
     tap(buy);

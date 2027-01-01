@@ -24,13 +24,13 @@ module.exports = async function (page) {
         assert.deepEqual(await profile(), fresh);
         await shot(w + '-locked');
         const save = structuredClone(require('../docs/v13/m4-06/legacy.json').progress);
-        save.silver = 900;
+        save.silver = 2750;
         await page.evaluate((p) => localStorage.setItem('ls.progress.5', JSON.stringify(p)), save);
         save.unlocked = rules.campaign.slice(0, save.cleared + 1);
         await open();
         for (const [row, key, costs] of [
-            [983, 'qin-ming', [50, 100, 150]],
-            [287, 'lu', [150, 200, 250]],
+            [983, 'qin-ming', [50, 200, 500]],
+            [287, 'lu', [500, 500, 1000]],
         ]) {
             await tap(360, row);
             for (const [i, cost] of costs.entries()) {

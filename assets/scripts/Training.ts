@@ -66,10 +66,10 @@ export function ownsHero(h: Hero, levels: Training) {
     return h.unlock === 'initial' || (Number.isInteger(rank) && rank >= 1 && rank <= trainingCap);
 }
 
-export function trainingInfo(h: Hero, levels: Training, costs: number[]) {
-    const level = levels[h.heroId] ?? 0;
+export function trainingInfo(h: Hero, levels: Training, costs: number[], limit = trainingCap) {
+    const level = Math.min(levels[h.heroId] ?? 0, limit);
     const damage = h.damage + h.training.attack * level;
-    const cost = costs[level];
+    const cost = level < limit ? costs[level] : undefined;
     return { level, damage, cost, nextDamage: cost ? damage + h.training.attack : damage };
 }
 
@@ -105,7 +105,7 @@ export function train(p: Student, c: Rules, offer: TrainingOffer) {
         p.shockLevel = level + 1;
         return true;
     }
-    const { level, cost } = trainingInfo(h, p.training, c.trainingCosts);
+    const { level, cost } = trainingInfo(h, p.training, c.trainingCosts, c.tuning?.trainingLimit);
     if (!cost || level !== offer.level || cost !== offer.cost || p.silver < cost) return false;
     p.silver -= cost;
     p.training[h.heroId] = level + 1;
@@ -135,7 +135,8 @@ export function trainedHeroes(c: Rules, levels: Training, shockLevel = 0) {
     return c.heroes
         .filter((hero) => ownsHero(hero, levels))
         .map((hero) => {
-            const { level, damage } = trainingInfo(hero, levels, c.trainingCosts);
+            const level = Math.min(levels[hero.heroId] ?? 0, c.tuning?.trainingLimit ?? trainingCap);
+            const damage = hero.damage + level * hero.training.attack;
             if (
                 hero.heroId === 'lu' &&
                 hero.shape === 'area' &&

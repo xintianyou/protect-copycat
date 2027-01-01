@@ -91,5 +91,5 @@ module.exports = async (page) => {
     await page.reload();
     await boot();
     assert.equal((await profile()).cleared, 30);
-    assert.equal((await profile()).silver, 1550);
+    assert.equal((await profile()).silver, 590);
 };

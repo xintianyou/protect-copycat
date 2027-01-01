@@ -171,7 +171,7 @@ module.exports = async (page) => {
         }
         if (stage === 7) {
             assert.equal(selected, 7);
-            assert.match(await labels(), /首胜可得 450 两/);
+            assert.match(await labels(), /首胜可得 370 两/);
             await tap(...levelPoint(8));
             assert.equal(await page.evaluate(() => window.entry().stage), 7);
             assert.match(await labels(), /第9关 · 未解锁/);
@@ -179,14 +179,14 @@ module.exports = async (page) => {
         }
         if (stage === 8) {
             assert.equal(selected, 8);
-            assert.match(await labels(), /首胜可得 500 两/);
+            assert.match(await labels(), /首胜可得 380 两/);
             await tap(...levelPoint(9));
             assert.equal(await page.evaluate(() => window.entry().stage), 8);
             assert.match(await labels(), /第10关 · 未解锁/);
             await shot('reeds-unlocked');
         }
         if (stage === 9) {
-            assert.match(await labels(), /首胜可得 550 两/);
+            assert.match(await labels(), /首胜可得 390 两/);
             await tap(...levelPoint(10));
             assert.equal(await page.evaluate(() => window.entry().stage), 9);
             assert.match(await labels(), /第11关 · 未解锁/);
@@ -194,7 +194,7 @@ module.exports = async (page) => {
         }
         if (stage === 10) {
             assert.equal(selected, 10);
-            assert.match(await labels(), /首胜可得 600 两/);
+            assert.match(await labels(), /首胜可得 400 两/);
             await tap(...levelPoint(11));
             assert.equal(await page.evaluate(() => window.entry().stage), 10);
             assert.match(await labels(), /第12关 · 未解锁/);
@@ -202,7 +202,7 @@ module.exports = async (page) => {
         }
         if (stage === 11) {
             assert.equal(selected, 11);
-            assert.match(await labels(), /首胜可得 650 两/);
+            assert.match(await labels(), /首胜可得 410 两/);
             await shot('sluice-unlocked');
             if (bamboo) {
                 await tap(548, 157);
@@ -233,7 +233,7 @@ module.exports = async (page) => {
         }
         if (stage === 15) {
             assert.equal(selected, 15);
-            assert.match(await labels(), /第16关 · 25波.*落叶坳.*首胜可得 850 两/);
+            assert.match(await labels(), /第16关 · 25波.*落叶坳.*首胜可得 450 两/);
             await shot('maple-unlocked');
             if (pine) {
                 await tap(...levelPoint(16));
@@ -244,7 +244,7 @@ module.exports = async (page) => {
         }
         if (stage === 16) {
             assert.equal(selected, 16);
-            assert.match(await labels(), /第17关 · 25波.*隐松栈.*首胜可得 900 两/);
+            assert.match(await labels(), /第17关 · 25波.*隐松栈.*首胜可得 460 两/);
             await shot('pine-unlocked');
             if (tiger) {
                 await tap(...levelPoint(17));
@@ -255,7 +255,7 @@ module.exports = async (page) => {
         }
         if (stage === 17) {
             assert.equal(selected, 17);
-            assert.match(await labels(), /第18关 · 25波.*伏虎林.*首胜可得 950 两/);
+            assert.match(await labels(), /第18关 · 25波.*伏虎林.*首胜可得 470 两/);
             await shot('tiger-unlocked');
             if (cliff) {
                 await tap(548, 157);
@@ -268,7 +268,7 @@ module.exports = async (page) => {
         }
         if (stage === 18) {
             assert.equal(selected, 18);
-            assert.match(await labels(), /第19关 · 25波.*断崖梯.*首胜可得 1000 两/);
+            assert.match(await labels(), /第19关 · 25波.*断崖梯.*首胜可得 480 两/);
             await shot('cliff-unlocked');
             if (cable) {
                 await tap(...levelPoint(19));
@@ -280,7 +280,7 @@ module.exports = async (page) => {
         }
         if (stage === 19) {
             assert.equal(selected, 19);
-            assert.match(await labels(), /第20关 · 25波.*悬索渡.*首胜可得 1050 两/);
+            assert.match(await labels(), /第20关 · 25波.*悬索渡.*首胜可得 490 两/);
             await shot('cable-unlocked');
             if (eagle) {
                 await tap(...levelPoint(20));
@@ -292,7 +292,7 @@ module.exports = async (page) => {
         }
         if (stage === 20) {
             assert.equal(selected, 20);
-            assert.match(await labels(), /第21关 · 25波.*鹰嘴岩.*首胜可得 1100 两/);
+            assert.match(await labels(), /第21关 · 25波.*鹰嘴岩.*首胜可得 500 两/);
             await shot('eagle-unlocked');
             if (cleft) {
                 await tap(...levelPoint(21));
@@ -304,7 +304,7 @@ module.exports = async (page) => {
         }
         if (stage === 21) {
             assert.equal(selected, 21);
-            assert.match(await labels(), /第22关 · 25波.*一线天.*首胜可得 1150 两/);
+            assert.match(await labels(), /第22关 · 25波.*一线天.*首胜可得 510 两/);
             await shot('cleft-unlocked');
             if (red) {
                 await tap(...levelPoint(22));
@@ -315,7 +315,7 @@ module.exports = async (page) => {
         }
         if (stage === 22) {
             assert.equal(selected, 22);
-            assert.match(await labels(), /第23关 · 25波.*赤壁栈关.*首胜可得 1200 两/);
+            assert.match(await labels(), /第23关 · 25波.*赤壁栈关.*首胜可得 520 两/);
             await shot('red-unlocked');
             if (heaven) {
                 await tap(...levelPoint(23));
@@ -327,7 +327,7 @@ module.exports = async (page) => {
         }
         if (stage === 23) {
             assert.equal(selected, 23);
-            assert.match(await labels(), /第24关 · 25波.*天险关.*首胜可得 1250 两/);
+            assert.match(await labels(), /第24关 · 25波.*天险关.*首胜可得 530 两/);
             await shot('heaven-unlocked');
             if (camp) {
                 await tap(548, 157);
@@ -340,7 +340,7 @@ module.exports = async (page) => {
         }
         if (stage === 24) {
             assert.equal(selected, 24);
-            assert.match(await labels(), /第25关 · 25波.*辕门道.*首胜可得 1300 两/);
+            assert.match(await labels(), /第25关 · 25波.*辕门道.*首胜可得 540 两/);
             await shot('camp-unlocked');
             if (muster) {
                 await tap(...levelPoint(25));
@@ -352,7 +352,7 @@ module.exports = async (page) => {
         }
         if (stage === 25) {
             assert.equal(selected, 25);
-            assert.match(await labels(), /第26关 · 25波.*点将台.*首胜可得 1350 两/);
+            assert.match(await labels(), /第26关 · 25波.*点将台.*首胜可得 550 两/);
             await shot('muster-unlocked');
             if (beacon) {
                 await tap(...levelPoint(26));
@@ -364,7 +364,7 @@ module.exports = async (page) => {
         }
         if (stage === 26) {
             assert.equal(selected, 26);
-            assert.match(await labels(), /第27关 · 25波.*烽火营.*首胜可得 1400 两/);
+            assert.match(await labels(), /第27关 · 25波.*烽火营.*首胜可得 560 两/);
             await shot('beacon-unlocked');
             if (slope) {
                 await tap(...levelPoint(27));
@@ -376,7 +376,7 @@ module.exports = async (page) => {
         }
         if (stage === 27) {
             assert.equal(selected, 27);
-            assert.match(await labels(), /第28关 · 25波.*铁骑坡.*首胜可得 1450 两/);
+            assert.match(await labels(), /第28关 · 25波.*铁骑坡.*首胜可得 570 两/);
             await shot('slope-unlocked');
             if (stockade) {
                 await tap(...levelPoint(28));
@@ -388,7 +388,7 @@ module.exports = async (page) => {
         }
         if (stage === 28) {
             assert.equal(selected, 28);
-            assert.match(await labels(), /第29关 · 25波.*连环寨.*首胜可得 1500 两/);
+            assert.match(await labels(), /第29关 · 25波.*连环寨.*首胜可得 580 两/);
             await shot('stockade-unlocked');
             if (hall) {
                 await tap(...levelPoint(29));
@@ -400,17 +400,17 @@ module.exports = async (page) => {
         }
         if (stage === 29) {
             assert.equal(selected, 29);
-            assert.match(await labels(), /第30关 · 25波.*忠义堂前.*首胜可得 1550 两/);
+            assert.match(await labels(), /第30关 · 25波.*忠义堂前.*首胜可得 590 两/);
             await shot('hall-unlocked');
         }
         if (stage === 14) {
             assert.equal(selected, 14);
-            assert.match(await labels(), /第15关 · 25波.*猿啼涧.*首胜可得 800 两/);
+            assert.match(await labels(), /第15关 · 25波.*猿啼涧.*首胜可得 440 两/);
             await shot('gorge-unlocked');
         }
         if (stage === 13) {
             assert.equal(selected, 13);
-            assert.match(await labels(), /第14关 · 25波.*古槐坪.*首胜可得 750 两/);
+            assert.match(await labels(), /第14关 · 25波.*古槐坪.*首胜可得 430 两/);
             await shot('locust-unlocked');
             // Force a viewport change after reload so Creator reads the simulated safe area.
             await resize(320, 568);
@@ -424,7 +424,7 @@ module.exports = async (page) => {
         }
         if (stage === 12) {
             assert.equal(selected, 12);
-            assert.match(await labels(), /第13关 · 25波.*青竹径.*首胜可得 700 两/);
+            assert.match(await labels(), /第13关 · 25波.*青竹径.*首胜可得 420 两/);
             await shot('bamboo-unlocked');
             // Force a viewport change after reload so Creator reads the simulated safe area.
             await resize(320, 568);
@@ -607,7 +607,7 @@ module.exports = async (page) => {
             console.log(JSON.stringify(run));
             assert.equal(run.result, 'win');
             assert.equal(run.reward.first, true);
-            assert.equal(run.reward.base, 100 + 50 * stage);
+            assert.equal(run.reward.base, Math.min(100 + 50 * stage, 300 + 10 * stage));
             assert.equal(run.levelId, rules.campaign[stage]);
             assert.equal(
                 run.kills,
@@ -634,7 +634,10 @@ module.exports = async (page) => {
             await waitPage('levels');
             if (last % 6 === 5 && last + 1 < rules.campaign.length) await tap(172, 157);
             await tap(...levelPoint(last));
-            assert.match(await labels(), new RegExp('重玩获胜可得 ' + (30 + 15 * last) + ' 两'));
+            assert.match(
+                await labels(),
+                new RegExp('重玩获胜可得 ' + Math.min(30 + 15 * last, 90 + 3 * last) + ' 两'),
+            );
             await shot(prefix + 'replay');
             console.log(
                 'Stage ' +

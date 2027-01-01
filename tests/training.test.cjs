@@ -35,7 +35,7 @@ test('M3-02 all seven heroes train individually, no skipping ranks, stale offers
         const step = [2, 3, 4, 2, 1, 2, 6][index];
         assert.equal(p.training[id], undefined);
         assert.equal(h.unlock, index < 5 ? 'initial' : 'training');
-        for (const [level, cost] of [50, 100, 150].entries()) {
+        for (const [level, cost] of [50, 200, 500].entries()) {
             const request = offer(id, level);
             const damage = h.damage + step * level;
             assert.deepEqual(trainingInfo(h, p.training, rules.trainingCosts), {
@@ -154,7 +154,7 @@ test('M3-02 hiding cancels confirmation, repeated touch and save retry spend onc
     data.set = set;
     tap([360, 57]);
     assert.doesNotMatch(labels(), /保存失败/);
-    assert.match(labels(), /豹子头.*雪夜上梁山.*还差 50 两/);
+    assert.match(labels(), /豹子头.*雪夜上梁山.*还差 150 两/);
     tap(buy);
     tap(yes);
     assert.equal(app.profile.silver, 50);
@@ -236,12 +236,12 @@ test('M5-07 shock mastery validates config, prerequisites, exact price, stale of
             /shockMastery/,
         );
     }
-    const p = { ...fresh(450), training: { lu: 2 } };
+    const p = { ...fresh(1500), training: { lu: 2 } };
     const buy = (level, cost, heroId = 'lu') => train(p, rules, { shock: true, level, cost, heroId });
-    assert.equal(buy(0, 200), false);
+    assert.equal(buy(0, 500), false);
     p.training.lu = 3;
-    assert.equal(buy(0, 200, 'lin'), false);
-    for (const [i, price] of [200, 250].entries()) {
+    assert.equal(buy(0, 500, 'lin'), false);
+    for (const [i, price] of [500, 1000].entries()) {
         p.silver = price - 1;
         assert.equal(buy(i, price), false);
         assert.equal(p.silver, price - 1);

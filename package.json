@@ -23,6 +23,7 @@
     "compare:haste": "tsc -p tests/tsconfig.json && node tools/compare-haste.cjs",
     "compare:bonds": "tsc -p tests/tsconfig.json && node tools/compare-bonds.cjs",
     "compare:growth": "tsc -p tests/tsconfig.json && node tools/compare-growth.cjs",
+    "compare:release": "tsc -p tests/tsconfig.json && node tools/compare-release.cjs",
     "compare:balance": "tsc -p tests/tsconfig.json && node tools/compare-balance.cjs",
         "compare:campaign": "tsc -p tests/tsconfig.json && node tools/compare-campaign.cjs",
     "measure:guide": "tsc -p tests/tsconfig.json && node tools/measure-guide.cjs",

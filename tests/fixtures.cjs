@@ -263,8 +263,8 @@ function levelPoint(stage, count = rules.stages.length) {
 const lastStage = rules.stages.length - 1;
 const campaignWins = [...rules.stages.keys(), lastStage];
 const balances = [
-    0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3250, 3850, 4500, 5200, 5950, 6750, 7600, 8500,
-    9450, 10450, 11500, 12600, 13750, 14950, 16200, 17500, 18850, 20250, 21700, 23200, 24750, 25215,
+    0, 0, 100, 250, 450, 700, 1000, 1350, 1710, 2080, 2460, 2850, 3250, 3660, 4080, 4510, 4950, 5400, 5860,
+    6330, 6810, 7300, 7800, 8310, 8830, 9360, 9900, 10450, 11010, 11580, 12160, 12750, 12927,
 ];
 // The browser can advance a frame between starting and withdrawing the only defender.
 function campaignQuests(count, firstKills) {

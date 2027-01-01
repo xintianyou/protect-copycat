@@ -19,7 +19,7 @@ module.exports = async function checkQin(page) {
     await tap(360, 983);
     assert.match(await labels(), /狼牙重击/);
     await checkSave(p);
-    for (const [i, cost] of [50, 100, 150].entries()) {
+    for (const [i, cost] of [50, 200, 500].entries()) {
         await tap(360, 975);
         await tap(485, 745);
         p.silver -= cost;

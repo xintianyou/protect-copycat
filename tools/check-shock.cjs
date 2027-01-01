@@ -6,6 +6,7 @@ module.exports = async function (page) {
         'm5-07',
     );
     const p = structuredClone(require('../docs/v13/m4-06/legacy.json').progress);
+    p.silver = 2000;
     await page.evaluate((value) => {
         for (const key of ['ls.progress.5', 'ls.progress.5.backup'])
             localStorage.setItem(key, JSON.stringify(value));
@@ -23,7 +24,7 @@ module.exports = async function (page) {
     const rows = [];
     assert.match(await labels(), /满级开放震击专精/);
     await shot('legacy');
-    for (const [i, cost] of [150, 200, 250].entries()) {
+    for (const [i, cost] of [500, 500, 1000].entries()) {
         await tap(360, 975);
         assert.ok((await labels()).includes('花费 ' + cost + ' 两'));
         if (i === 1) {

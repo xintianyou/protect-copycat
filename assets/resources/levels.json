@@ -1,7 +1,7 @@
 {
-    "version": 68,
+    "version": 69,
     "reservePool": ["shi-jin", "qin-ming"],
-    "shockMastery": { "costs": [200, 250], "radiusPerLevel": 5 },
+    "shockMastery": { "costs": [500, 1000], "radiusPerLevel": 5 },
     "challenge": {
         "id": "snow-2026",
         "name": "雪夜守寨",
@@ -76,11 +76,11 @@
             "silver": 40
         }
     ],
-    "trainingCosts": [50, 100, 150],
+    "trainingCosts": [50, 200, 500],
     "village": {
-        "armory": { "costs": [100, 200, 300], "perLevel": 50 },
-        "hall": { "costs": [100, 200, 300], "perLevel": 50 },
-        "treasury": { "costs": [100, 200, 300], "perLevel": 10 }
+        "armory": { "costs": [100, 400, 1000], "perLevel": 50 },
+        "hall": { "costs": [100, 400, 1000], "perLevel": 50 },
+        "treasury": { "costs": [100, 400, 1000], "perLevel": 10 }
     },
     "gate": 1000,
     "initial": 500,
@@ -712,8 +712,8 @@
             "chapter": 7,
             "requires": "tong-guan",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 400 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 120 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 360 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 108 }],
             "recommendedPower": null,
             "mapId": "lake-pass"
         },
@@ -747,8 +747,8 @@
             "chapter": 8,
             "requires": "lake-crossing",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 450 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 135 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 370 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 111 }],
             "recommendedPower": null,
             "mapId": "mill-bend"
         },
@@ -784,8 +784,8 @@
             "chapter": 9,
             "requires": "watermill",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 500 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 150 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 380 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 114 }],
             "recommendedPower": null,
             "mapId": "reed-marsh"
         },
@@ -822,8 +822,8 @@
             "chapter": 10,
             "requires": "reed-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 550 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 165 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 390 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 117 }],
             "recommendedPower": null,
             "mapId": "double-bridge"
         },
@@ -862,8 +862,8 @@
             "chapter": 11,
             "requires": "bridge-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 600 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 180 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 400 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 120 }],
             "recommendedPower": null,
             "mapId": "reed-cove"
         },
@@ -904,8 +904,8 @@
             "chapter": 12,
             "requires": "cove-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 650 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 195 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 410 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 123 }],
             "recommendedPower": null,
             "mapId": "dragon-sluice"
         },
@@ -947,8 +947,8 @@
             "chapter": 13,
             "requires": "sluice-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 700 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 210 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 420 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 126 }],
             "recommendedPower": null,
             "mapId": "bamboo-trail"
         },
@@ -990,8 +990,8 @@
             "chapter": 14,
             "requires": "bamboo-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 750 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 225 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 430 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 129 }],
             "recommendedPower": null,
             "mapId": "locust-loop"
         },
@@ -1033,8 +1033,8 @@
             "chapter": 15,
             "requires": "locust-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 800 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 240 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 440 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 132 }],
             "recommendedPower": null,
             "mapId": "gorge-bridge"
         },
@@ -1076,8 +1076,8 @@
             "chapter": 16,
             "requires": "gorge-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 850 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 255 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 450 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 135 }],
             "recommendedPower": null,
             "mapId": "maple-hollow"
         },
@@ -1119,8 +1119,8 @@
             "chapter": 17,
             "requires": "maple-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 900 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 270 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 460 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 138 }],
             "recommendedPower": null,
             "mapId": "pine-trail"
         },
@@ -1162,8 +1162,8 @@
             "chapter": 18,
             "requires": "pine-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 950 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 285 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 470 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 141 }],
             "recommendedPower": null,
             "mapId": "tiger-forest"
         },
@@ -1205,8 +1205,8 @@
             "chapter": 19,
             "requires": "tiger-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1000 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 300 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 480 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 144 }],
             "recommendedPower": null,
             "mapId": "cliff-stairs"
         },
@@ -1248,8 +1248,8 @@
             "chapter": 20,
             "requires": "cliff-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1050 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 315 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 490 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 147 }],
             "recommendedPower": null,
             "mapId": "cable-crossing"
         },
@@ -1291,8 +1291,8 @@
             "chapter": 21,
             "requires": "cable-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1100 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 330 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 500 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 150 }],
             "recommendedPower": null,
             "mapId": "eagle-rock"
         },
@@ -1334,8 +1334,8 @@
             "chapter": 22,
             "requires": "eagle-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1150 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 345 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 510 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 153 }],
             "recommendedPower": null,
             "mapId": "sky-cleft"
         },
@@ -1377,8 +1377,8 @@
             "chapter": 23,
             "requires": "cleft-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1200 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 360 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 520 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 156 }],
             "recommendedPower": null,
             "mapId": "red-cliff"
         },
@@ -1420,8 +1420,8 @@
             "chapter": 24,
             "requires": "red-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1250 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 375 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 530 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 159 }],
             "recommendedPower": null,
             "mapId": "heaven-pass"
         },
@@ -1463,8 +1463,8 @@
             "chapter": 25,
             "requires": "pass-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1300 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 390 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 540 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 162 }],
             "recommendedPower": null,
             "mapId": "camp-road"
         },
@@ -1506,8 +1506,8 @@
             "chapter": 26,
             "requires": "camp-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1350 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 405 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 550 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 165 }],
             "recommendedPower": null,
             "mapId": "muster-road"
         },
@@ -1549,8 +1549,8 @@
             "chapter": 27,
             "requires": "muster-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1400 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 420 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 560 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 168 }],
             "recommendedPower": null,
             "mapId": "beacon-road"
         },
@@ -1592,8 +1592,8 @@
             "chapter": 28,
             "requires": "beacon-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1450 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 435 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 570 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 171 }],
             "recommendedPower": null,
             "mapId": "slope-road"
         },
@@ -1635,8 +1635,8 @@
             "chapter": 29,
             "requires": "slope-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1500 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 450 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 580 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 174 }],
             "recommendedPower": null,
             "mapId": "stockade-road"
         },
@@ -1678,8 +1678,8 @@
             "chapter": 30,
             "requires": "stockade-defense",
             "bossId": "boss",
-            "firstRewards": [{ "resourceId": "silver", "amount": 1550 }],
-            "repeatRewards": [{ "resourceId": "silver", "amount": 465 }],
+            "firstRewards": [{ "resourceId": "silver", "amount": 590 }],
+            "repeatRewards": [{ "resourceId": "silver", "amount": 177 }],
             "recommendedPower": null,
             "mapId": "hall-road"
         }

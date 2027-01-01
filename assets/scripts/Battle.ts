@@ -1,6 +1,6 @@
 import { Challenge, Quest, validateQuests } from './Quests';
 import { validateTraining } from './Training';
-import { validateGrowth, Village } from './Growth';
+import { maxSilver, validateGrowth, Village } from './Growth';
 import { activeBond, Bond, validateBonds } from './BondSystem';
 import { MapConfig, resolveMap } from './BattleMap';
 import { Attack, Targeting, effectiveReach, validAttack } from './Targeting';
@@ -45,6 +45,7 @@ type Hero = Attack & {
     duration?: number;
 };
 export interface Rules {
+    tuning?: Record<string, number>;
     version: number;
     challenge?: Challenge;
     quests: Quest[];
@@ -158,6 +159,56 @@ function eligible(candidate: Buff, chosen: Buff) {
         !chosen.excludes.includes(candidate.id)
     );
 }
+function validateTuning(c: Omit<Rules, 'maps'>) {
+    if (c.tuning === undefined) return;
+    if (!c.tuning || typeof c.tuning !== 'object' || Array.isArray(c.tuning)) throw Error('tuning');
+    const limits = new Map<string, number>();
+    for (const scope of [
+        'global',
+        'endless',
+        ...Array.from({ length: 5 }, (_, i) => 'chapter' + (i + 1)),
+        ...c.campaign,
+    ]) {
+        for (const stat of [
+            'normal.hp',
+            'elite.hp',
+            'boss.hp',
+            'speed',
+            'armor',
+            'reward',
+            ...c.heroes.map((h) => h.heroId + '.damage'),
+        ])
+            limits.set(scope + '.' + stat, 10);
+    }
+    for (const stage of [...c.stages, endlessLevel]) {
+        limits.set(stage.levelId + '.bossAt', stage.span);
+        limits.set(stage.levelId + '.interval', 60);
+    }
+    for (const b of c.buffs) limits.set('weight.' + b.id, 10000);
+    for (const key of ['linear', 'quadratic', 'bossQuadratic', 'threshold'])
+        limits.set('endless.' + key, 100);
+    limits.set('trainingLimit', 3);
+    limits.set('endless.milestoneSilver', maxSilver);
+    limits.set('endless.bossSilver', maxSilver);
+    for (const [key, n] of Object.entries(c.tuning)) {
+        if (
+            !limits.has(key) ||
+            !Number.isFinite(n) ||
+            n < 0 ||
+            n > limits.get(key)! ||
+            (!n &&
+                !key.endsWith('.bossAt') &&
+                ![
+                    'endless.linear',
+                    'endless.quadratic',
+                    'endless.bossQuadratic',
+                    'endless.threshold',
+                ].includes(key)) ||
+            ((key === 'trainingLimit' || key.endsWith('Silver')) && !Number.isInteger(n))
+        )
+            throw Error('tuning.' + key);
+    }
+}
 // Menu data and shared combat definitions. No map or wave traversal here.
 export function validateCatalog(raw: Omit<Rules, 'maps'>): Rules {
     if (
@@ -171,6 +222,7 @@ export function validateCatalog(raw: Omit<Rules, 'maps'>): Rules {
         )
     )
         throw Error('出战阵容或解锁配置错误');
+    validateTuning(raw);
     const c = {
         ...raw,
         maps: [],
@@ -304,7 +356,7 @@ export function validateCatalog(raw: Omit<Rules, 'maps'>): Rules {
 }
 
 // Both a real battle and the offline validator use exactly the same stage checks.
-function prepareStage(c: Rules, stage: Rules['stages'][number]) {
+export function validateStage(c: Rules, stage: Rules['stages'][number]) {
     const fail = (field: string) => {
         throw Error('关卡 ' + stage.levelId + ' 地图 ' + stage.mapId + ' · ' + field + ' 配置错误');
     };
@@ -331,6 +383,9 @@ function prepareStage(c: Rules, stage: Rules['stages'][number]) {
         )
             fail('waves[' + i + '] 人数和首领');
     });
+}
+function prepareStage(c: Rules, stage: Rules['stages'][number]) {
+    validateStage(c, stage);
     return resolveMap(c, stage);
 }
 
@@ -388,6 +443,7 @@ export const endlessLevel: Rules['stages'][number] = {
     waves: Array.from({ length: 10 }, (_, i) => endlessWave(i + 1)),
 };
 export class Battle {
+    battleId?: string;
     mode: Mode = 'ready';
     hidden = false;
     paused = false;
@@ -446,7 +502,60 @@ export class Battle {
         this.fieldMap = endless ? resolveMap(c, endlessLevel) : prepareStage(c, this.level);
         this.targeting = new Targeting(this.fieldMap.roads);
         this.slots = Array(this.field + c.reserve).fill(null);
-        this.plan = schedule(this.counts(0), this.level.span, this.fieldMap, this.wave);
+        if (c.tuning) {
+            this.c = {
+                ...c,
+                enemies: c.enemies.map((e) => ({
+                    ...e,
+                    speed: e.speed * this.scale('speed'),
+                    armor: Math.round(e.armor * this.scale('armor')),
+                    reward: Math.round(e.reward * this.scale('reward')),
+                })),
+            };
+        }
+        this.plan = this.scheduleWave();
+    }
+    private scale(stat: string) {
+        const t = this.c.tuning;
+        if (!t) return 1;
+        const chapter = 'chapter' + Math.ceil(this.level.chapter / 6);
+        return (
+            (t['global.' + stat] ?? 1) *
+            (this.endless ? 1 : (t[chapter + '.' + stat] ?? 1)) *
+            (t[this.level.levelId + '.' + stat] ?? 1)
+        );
+    }
+    minimumDefendedMs(count: number) {
+        // Endless populations saturate by wave 24 and then repeat every ten waves.
+        const limit = this.endless ? Math.min(count, 34) : count;
+        let seconds = (count - 1) * this.c.breakTime;
+        for (let i = 0; i < limit; i++) {
+            const plan = this.scheduleWave(i);
+            const repeats = this.endless && i >= 24 ? 1 + Math.floor((count - 1 - i) / 10) : 1;
+            seconds += repeats * Math.max(1 / 30, plan[plan.length - 1].at);
+        }
+        return Math.floor(seconds * 1000);
+    }
+    private scheduleWave(index = this.wave) {
+        const plan = schedule(this.counts(index), this.level.span, this.fieldMap, index);
+        const t = this.c.tuning,
+            key = this.level.levelId + '.';
+        const interval = t?.[key + 'interval'],
+            bossAt = t?.[key + 'bossAt'];
+        if (interval || bossAt !== undefined) {
+            plan.forEach((s, i) => {
+                if (interval) s.at = interval * Math.floor(i / this.fieldMap.entrances);
+                if (s.kind === 4 && bossAt !== undefined) s.at = bossAt;
+            });
+            plan.sort((a, b) => a.at - b.at);
+        }
+        return plan;
+    }
+    private drawBuff(ids: number[]) {
+        const weights = ids.map((i) => this.c.tuning?.['weight.' + this.c.buffs[i].id] ?? 1);
+        let draw = this.rng() * weights.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < ids.length; i++) if ((draw -= weights[i]) < 0) return i;
+        return ids.length - 1;
     }
     get field() {
         return this.fieldMap.slots.length;
@@ -673,7 +782,7 @@ export class Battle {
     private nextWave() {
         this.wave++;
         this.leaks.push(0);
-        this.plan = schedule(this.counts(this.wave), this.level.span, this.fieldMap, this.wave);
+        this.plan = this.scheduleWave();
         this.cursor = this.time = 0;
         this.mode = 'break';
         this.countdown = this.c.breakTime;
@@ -702,7 +811,7 @@ export class Battle {
                 .map((_, i) => i)
                 .filter((i) => this.buffs.every((j) => eligible(this.c.buffs[i], this.c.buffs[j])));
             while (ids.length && this.options.length < 3)
-                this.options.push(ids.splice(Math.floor(this.rng() * ids.length), 1)[0]);
+                this.options.push(ids.splice(this.drawBuff(ids), 1)[0]);
             this.mode = 'choice';
         } else this.nextWave();
     }
@@ -727,9 +836,21 @@ export class Battle {
     }
     private spawn(s: Spawn) {
         const scale = this.endless
-            ? 1 + 0.055 * this.wave + (s.kind === 4 ? 0.025 : 0.1) * Math.max(0, this.wave - 19) ** 2
+            ? 1 +
+              (this.c.tuning?.['endless.linear'] ?? 0.055) * this.wave +
+              (s.kind === 4
+                  ? (this.c.tuning?.['endless.bossQuadratic'] ?? 0.025)
+                  : (this.c.tuning?.['endless.quadratic'] ?? 0.1)) *
+                  Math.max(0, this.wave - (this.c.tuning?.['endless.threshold'] ?? 19)) ** 2
             : this.campaignScale(s.kind);
-        const hp = Math.round(this.c.enemies[s.kind].hp * scale);
+        const hp = Math.max(
+            1,
+            Math.round(
+                this.c.enemies[s.kind].hp *
+                    scale *
+                    this.scale(s.kind === 4 ? 'boss.hp' : s.kind === 3 ? 'elite.hp' : 'normal.hp'),
+            ),
+        );
         const mob = this.pool.pop() || ({} as Mob);
         Object.assign(mob, {
             id: ++this.serial,
@@ -858,7 +979,7 @@ export class Battle {
         if (!target) return;
         const hits = this.targeting.resolveHits(origin, h, target, this.mobs);
         u.cd = h.interval / (this.attackRate(h.melee) + this.bondBonus('attackSpeed', h.heroId));
-        const base = h.damage * c.growth ** (u.level - 1);
+        const base = Math.round(h.damage * this.scale(h.heroId + '.damage')) * c.growth ** (u.level - 1);
         const factor = 1 + damageBonus + this.adviserBonus('damage');
         for (const e of hits) {
             const enemy = c.enemies[e.kind];

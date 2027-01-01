@@ -145,7 +145,8 @@ function ledger(scene: Entry, title: string) {
 function heroes(scene: Entry) {
     const p = scene.p,
         profile = scene.profile,
-        costs = scene.c.trainingCosts;
+        costs = scene.c.trainingCosts,
+        limit = scene.c.tuning?.trainingLimit ?? trainingCap;
     const hero = scene.c.heroes.find((h) => h.heroId === scene.heroDetail);
     if (scene.bondBook) {
         ledger(scene, '羁绊图鉴');
@@ -226,7 +227,7 @@ function heroes(scene: Entry) {
         );
         scene.c.heroes.forEach((h, i) => {
             const y = 287 + i * 116;
-            const { level, damage, cost } = trainingInfo(h, profile.training, costs);
+            const { level, damage, cost } = trainingInfo(h, profile.training, costs, limit);
             const owned = ownsHero(h, profile.training);
             plaque(
                 owned ? 'wood' : 'card',
@@ -255,11 +256,7 @@ function heroes(scene: Entry) {
             p.art(h.portrait, 137, y, 102, 90);
             p.text(h.name + '  ·  ' + h.skill, 321, y - 27, 26, gold);
             p.text(
-                level === trainingCap
-                    ? '培养满级'
-                    : owned
-                      ? '培养 ' + level + ' 级'
-                      : '招募需' + cost + '两银子',
+                level === limit ? '培养满级' : owned ? '培养 ' + level + ' 级' : '招募需' + cost + '两银子',
                 owned ? 554 : 548,
                 y - 27,
                 owned ? 22 : 19,
@@ -279,7 +276,7 @@ function heroes(scene: Entry) {
         return;
     }
     const owned = ownsHero(hero, profile.training);
-    const info = trainingInfo(hero, profile.training, costs);
+    const info = trainingInfo(hero, profile.training, costs, limit);
     const { level, damage, nextDamage } = info;
     const shock = hero.heroId === 'lu' && hero.shape === 'area' && level === trainingCap;
     const rank = shock ? (profile.shockLevel ?? 0) : level;
@@ -324,7 +321,7 @@ function heroes(scene: Entry) {
     p.art('ui-paper', 360, 711, 604, 350);
     p.box(360, 735, 458, 46, '#74421c', 10);
     p.text(
-        owned ? '好汉传    ·    培养 ' + level + ' / ' + trainingCap + ' 级' : '好汉传    ·    ' + title,
+        owned ? '好汉传    ·    培养 ' + level + ' / ' + limit + ' 级' : '好汉传    ·    ' + title,
         360,
         647,
         30,
@@ -381,7 +378,7 @@ function heroes(scene: Entry) {
         27,
     );
     const offer = scene.pendingTraining;
-    if (!offer) return;
+    if (!offer || !cost) return;
     panel(scene, 630, 566, 420);
     p.text(hero.name + '    ·    ' + action, 360, 486, 32, gold);
     const benefit = shock
@@ -606,7 +603,7 @@ export function menu(scene: Entry) {
             scene.sound();
         });
         const best = scene.profile.endlessBest ?? 0;
-        const next = nextMilestone(best);
+        const next = nextMilestone(best, scene.c.tuning);
         const available = Math.min(next.amount, maxSilver - scene.profile.silver);
         sprite('build', 110, 968, 140, 190);
         sprite('trial', 560, 968, 140, 190);
@@ -1060,7 +1057,7 @@ function rankPanel(scene: Entry) {
         scene,
         360,
         136,
-        210,
+        250,
         54,
         weekly ? '本周榜 ⇄ 总榜' : '历史总榜 ⇄ 周榜',
         () => void scene.refreshRank(endless, !weekly),
@@ -1084,6 +1081,7 @@ function rankPanel(scene: Entry) {
             p.text(r.score + unit, 553, y - 12, 22, gold);
             p.text(time(r.durationMs), 553, y + 13, 17, ivory);
         });
+        if (weekly) p.text('每周一0点重置', 360, 888, 24, ivory);
         scene.hits.push({
             x: 360,
             y: 570,

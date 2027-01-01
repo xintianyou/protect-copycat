@@ -791,6 +791,12 @@ test('AUTH-01 foreground verification blocks play, recovers and switches back to
             else fail({});
         },
         request({ success, url, data }) {
+            if (url.endsWith('/config/start'))
+                return success({
+                    statusCode: 200,
+                    data: { version: data.version, id: 'b-' + '1'.repeat(32) },
+                });
+            if (url.includes('/config/')) return success({ statusCode: 200, data: configPacket() });
             if (url.endsWith('/save')) {
                 if (data.body && data.revision !== (cloud.get(user)?.revision ?? 0))
                     return success({ statusCode: 409, data: cloud.get(user) });
@@ -800,7 +806,7 @@ test('AUTH-01 foreground verification blocks play, recovers and switches back to
             success({ statusCode: 200, data: { player: user.repeat(64), token: '9'.repeat(64) } });
         },
     };
-    const { app, events, data, tap } = await setup({ online: true });
+    const { app, events, data, tap } = await setup({ online: true, campaignMaps: true });
     assert.equal(app.page, 'battle');
     app.profile.silver = 123;
     app.profile.pendingEnv = 'local';
@@ -939,6 +945,12 @@ test('PROFILE-02 zero progress returns home and relaunches into mandatory confir
             success({ code: 'a' });
         },
         request({ url, success, data }) {
+            if (url.endsWith('/config/start'))
+                return success({
+                    statusCode: 200,
+                    data: { version: data.version, id: 'b-' + '1'.repeat(32) },
+                });
+            if (url.includes('/config/')) return success({ statusCode: 200, data: configPacket() });
             success({
                 statusCode: 200,
                 data: url.endsWith('/save')
@@ -949,7 +961,7 @@ test('PROFILE-02 zero progress returns home and relaunches into mandatory confir
             });
         },
     };
-    const { app, transition } = await setup({ launch: true });
+    const { app, transition } = await setup({ launch: true, campaignMaps: true });
     await flush();
     const battle = await transition(app, 'Battle');
     battle.navigate('home');
@@ -1073,4 +1085,102 @@ test('AUDIO-01 menu mute persists and interruptions cannot resume hidden music',
     app.syncMusic();
     app.sound('skill');
     assert.deepEqual(log, ['lakeWind', 'musicBattle', 'skill']);
+});
+
+function configPacket(version = 69) {
+    const rules = structuredClone(require('../assets/resources/levels.json'));
+    rules.version = version;
+    return { schema: 1, version, rules };
+}
+
+test('CFG-02 login, first battle and retries validate versions, retain good cache and fail closed', async (t) => {
+    const net = require('../temp/test/Network.js');
+    const old = net.environment;
+    net.environment = 'local';
+    t.after(() => {
+        net.environment = old;
+        delete global.wx;
+    });
+    let packet,
+        conflict = false,
+        reads = 0,
+        settlements = 0;
+    global.wx = {
+        login({ success }) {
+            success({ code: 'a' });
+        },
+        request({ url, success, fail, timeout, method, data }) {
+            if (url.endsWith('/config/start') && conflict) return success({ statusCode: 409 });
+            if (url.endsWith('/config/start'))
+                return success({
+                    statusCode: 200,
+                    data: { version: data.version, id: 'b-' + '1'.repeat(32) },
+                });
+            if (url.endsWith('/config/current?schema=1')) {
+                reads++;
+                assert.equal(method, 'GET');
+                assert.equal(timeout, 5000);
+                if (!packet) return fail({ errMsg: 'request:fail timeout' });
+                return success({ statusCode: 200, data: structuredClone(packet) });
+            }
+            if (url.endsWith('/settlements')) settlements++;
+            success({
+                statusCode: 200,
+                data: url.endsWith('/save')
+                    ? { revision: data.body ? 1 : 0, body: data.body ?? null }
+                    : { player: 'a'.repeat(64), token: '9'.repeat(64) },
+            });
+        },
+    };
+    const { app, tap, data } = await setup({ online: true, campaignMaps: true });
+    assert.equal(app.page, 'error');
+    assert.match(app.p.labels.join(' '), /配置读取失败/);
+    assert.equal(app.session, undefined);
+    app.update(1);
+    assert.equal(settlements, 0);
+    packet = configPacket(70);
+    packet.rules.gate = 1234;
+    tap([360, 666]);
+    await flush();
+    assert.equal(reads, 3, JSON.stringify([app.page, app.p.labels, [...data.keys()]]));
+    assert.equal(app.page, 'battle');
+    assert.equal(app.b.c.gate, 1234);
+    const key = [...data.keys()].find((k) => k.endsWith('ls.config.1'));
+    const saved = data.get(key);
+    const broken = configPacket(71);
+    broken.rules.stages[29].waves[0][0] = -1;
+    for (packet of [
+        undefined,
+        broken,
+        { ...configPacket(71), schema: 2 },
+        'invalid',
+        { ...configPacket(71), version: 72 },
+    ]) {
+        const prior = reads;
+        app.newGame();
+        await flush();
+        assert.equal(reads, prior + 1);
+        assert.equal(app.page, 'battle');
+        assert.equal(app.b.c.version, 70);
+        assert.equal(data.get(key), saved);
+    }
+    assert.equal(app.b.battleId, 'b-' + '1'.repeat(32));
+    conflict = true;
+    app.newGame();
+    await flush();
+    assert.equal(app.page, 'error');
+    assert.equal(settlements, 0);
+    conflict = false;
+    packet = configPacket(71);
+    packet.rules.gate = 1555;
+    tap([360, 666]);
+    await flush();
+    assert.equal(app.b.c.gate, 1555);
+    assert.equal(app.b.c.version, 71);
+    packet = undefined;
+    const { OnlineConfig } = require('../temp/test/OnlineConfig.js');
+    const reload = () => new OnlineConfig().load(rules, app.store, true, () => true);
+    assert.equal((await reload()).version, 71);
+    data.set(key, '{');
+    assert.equal(await reload(), undefined);
 });

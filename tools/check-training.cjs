@@ -12,7 +12,7 @@ module.exports = async function checkTraining(page) {
         sound: false,
         guided: true,
         mergeGuide: 'merged',
-        silver: 310,
+        silver: 760,
         hall: 1,
         treasury: 1,
     };
@@ -109,7 +109,7 @@ module.exports = async function checkTraining(page) {
     await tap(360, 975);
     await tap(235, 745);
     assert.deepEqual(await profile(), expected);
-    for (const [i, cost] of [50, 100, 150].entries()) {
+    for (const [i, cost] of [50, 200, 500].entries()) {
         await tap(360, 975);
         assert.ok((await labels()).includes('花费 ' + cost + ' 两'));
         if (i === 0) await shot('confirm');

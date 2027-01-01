@@ -9,10 +9,27 @@ import { ink, ivory, gold, red, teal } from './Paint';
 import type { Entry } from './Entry';
 import { bondEffect, bondMembers, pendingCount, silverAmount, copperAmount } from './SceneUI';
 
+const fieldHeroScale = 1.15;
+
 // Painted posts may have smaller collision bounds near a road.
 function heroRadius(scene: Entry, slot: number) {
     const b = scene.b;
-    return (b.fieldMap.map.heroRadius ?? b.stand(slot).radius) * scene.mapScale;
+    const post = b.stand(slot);
+    const fixed = b.fieldMap.map.heroRadius;
+    const base = fixed ?? post.radius;
+    let scale = 1;
+    // Reserve the full sprite width and the span from its top to the label bottom.
+    // Use all posts, including empty ones, so deploying a neighbour never resizes a hero.
+    const halfWidth = fieldHeroScale + 0.03;
+    const height = 0.41 + fieldHeroScale * (8 / 9) + 0.68 + 0.34 + 0.1;
+    for (const other of b.fieldMap.slots) {
+        if (other === post) continue;
+        const sum = base + (fixed ?? other.radius);
+        const horizontal = Math.abs(post.x - other.x) / (halfWidth * sum);
+        const vertical = (2 * Math.abs(post.y - other.y)) / (height * sum);
+        scale = Math.min(scale, Math.max(horizontal, vertical));
+    }
+    return base * scale * scene.mapScale;
 }
 
 const clock = (t: number) => Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2);
@@ -1346,9 +1363,9 @@ export function board(scene: Entry) {
                 p.area(pos, h.reach * k, point, radius);
                 if (phase < 0.35) {
                     const r = heroRadius(scene, f.slot);
-                    const tip = pos.x + Math.sign(end.x - pos.x || 1) * 1.27 * r;
-                    p.beam(tip, pos.y + 0.16 * r, end.x, end.y, '#ffdc78');
-                    p.ring(tip, pos.y + 0.16 * r, 6 + phase * 48, '#fff4b2', '#ffae3355');
+                    const tip = pos.x + Math.sign(end.x - pos.x || 1) * 1.27 * r * fieldHeroScale;
+                    p.beam(tip, pos.y + 0.13 * r, end.x, end.y, '#ffdc78');
+                    p.ring(tip, pos.y + 0.13 * r, 6 + phase * 48, '#fff4b2', '#ffae3355');
                     p.ring(end.x, end.y, 8 + phase * 60, '#fff4b2', '#ffae3355');
                 }
             } else if (h.heroId === 'li') {
@@ -1510,22 +1527,24 @@ export function board(scene: Entry) {
             dy -= 18 * lift;
         }
         const r = reserve ? postRadius : heroRadius(scene, i);
-        const w = (reserve ? 100 : r * 2) * scale;
+        const w = (reserve ? 100 : r * 2 * fieldHeroScale) * scale;
+        // Lift the larger sprite to keep its feet above the nameplate.
+        const heroY = y - (reserve ? 11 : r * 0.41) + dy;
         if (!reserve && c.heroes[u.kind].heroId === 'qin-ming' && b.mode !== 'ready')
-            drawQin(scene, i, x, y - r * 0.31 + dy, w);
+            drawQin(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'shi-jin' && b.mode !== 'ready')
-            drawShi(scene, i, x, y - r * 0.31 + dy, w);
+            drawShi(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'hua' && b.mode !== 'ready')
-            drawHua(scene, i, x, y - r * 0.31 + dy, w);
+            drawHua(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'li' && b.mode !== 'ready')
-            drawLi(scene, i, x, y - r * 0.31 + dy, w);
+            drawLi(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'wu-song' && b.mode !== 'ready')
-            drawWu(scene, i, x, y - r * 0.31 + dy, w);
+            drawWu(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'lin' && b.mode !== 'ready')
-            drawLin(scene, i, x, y - r * 0.31 + dy, w);
+            drawLin(scene, i, x, heroY, w);
         else if (!reserve && c.heroes[u.kind].heroId === 'lu' && b.mode !== 'ready')
-            drawLu(scene, i, x, y - r * 0.31 + dy, w);
-        else p.art(c.heroes[u.kind].sprite, x, y - (reserve ? 11 : r * 0.31) + dy, w, (w * 8) / 9);
+            drawLu(scene, i, x, heroY, w);
+        else p.art(c.heroes[u.kind].sprite, x, heroY, w, (w * 8) / 9);
         if (reserve) {
             const hero = c.heroes[u.kind];
             const badge = pair ? '合' : hero.melee ? '近' : '远';

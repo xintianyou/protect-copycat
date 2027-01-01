@@ -50,7 +50,7 @@ export class SaveService {
                               values,
                           )
                         : await db.execute<ResultSetHeader>(
-                              'UPDATE player_saves SET body=?,mirror=?,digest=?,revision=revision+1 WHERE player=? AND revision=?',
+                              'UPDATE player_saves s LEFT JOIN legacy_imports i ON i.player=s.player AND i.restored=0 SET s.body=?,s.mirror=?,s.digest=?,s.revision=s.revision+1 WHERE s.player=? AND s.revision=? AND i.player IS NULL',
                               [...values, revision],
                           );
                 if (r.affectedRows) return { revision: revision + 1, body };
