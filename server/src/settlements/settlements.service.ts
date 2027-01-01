@@ -82,7 +82,7 @@ export class SettlementsService {
                     [player, id],
                 );
                 if (!lock || lock.version !== version || lock.level !== level)
-                    throw new ConflictException({});
+                    throw new ConflictException({ code: 'START_MISMATCH' });
                 const [[receipt]] = await tx.execute<RowDataPacket[]>(
                     'SELECT body FROM player_receipts WHERE player=? AND id=?',
                     [player, id],
@@ -90,7 +90,7 @@ export class SettlementsService {
                 if (receipt) {
                     const prior = JSON.parse(receipt.body);
                     if (Object.entries(score).some(([k, v]) => prior[k] !== v))
-                        throw new ConflictException({});
+                        throw new ConflictException({ code: 'RECEIPT_MISMATCH' });
                     return { ...prior, duplicate: true };
                 }
                 const rules: Rules = (await released(tx, version)).rules;
@@ -101,8 +101,13 @@ export class SettlementsService {
                     [player],
                 );
                 let { cleared, best } = progress;
-                if (endless ? cleared < chapterSize : stage < 0 || stage > cleared)
-                    throw new ConflictException({});
+                if (!endless && stage < 0) throw new ConflictException({ code: 'UNKNOWN_LEVEL' });
+                if (endless ? cleared < chapterSize : stage > cleared)
+                    throw new ConflictException({
+                        code: 'LEVEL_LOCKED',
+                        nextLevel: rules.campaign[cleared],
+                        stage: cleared + 1,
+                    });
                 const rematch = !endless && scored && stage < cleared;
                 let amount = 0,
                     reason = '试炼纪录';

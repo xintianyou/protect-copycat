@@ -264,3 +264,74 @@ test('AUTH-01 server exchanges the temporary code and keeps WeChat secrets out o
     assert.equal(sessions.owner('Bearer ' + account.token), account.player);
     assert.doesNotMatch(JSON.stringify(account), /private|test-secret/);
 });
+
+test('ECO-03 distinguish version 69 conflicts and sync prerequisites before retry', async () => {
+    const { SettlementsService } = require('../server/dist/settlements/settlements.service');
+    const { campaign } = require('../server/dist/config');
+    const win = (i) => ({
+        id: 'b-' + String(i).padStart(32, '0'),
+        version: 69,
+        level: campaign[i],
+        result: 'win',
+        durationMs: 252133,
+    });
+    const third = win(2);
+    assert.equal(third.level, 'zhu-manor');
+    let lock = third,
+        prior;
+    const tx = {
+        async beginTransaction() {},
+        async rollback() {},
+        release() {},
+        async execute(sql) {
+            if (sql.includes('FROM silver_accounts')) return [[{ balance: 0 }]];
+            if (sql.includes('FROM battle_versions')) return [[lock]];
+            if (sql.includes('FROM player_receipts')) return [[prior]];
+            if (sql.includes('FROM battle_progress')) return [[{ cleared: 0, treasury: 0, best: 0 }]];
+            if (!sql.startsWith('INSERT')) assert.fail(sql);
+        },
+    };
+    const service = new SettlementsService({ pool: { getConnection: async () => tx } });
+    const reject = async (expected) =>
+        assert.rejects(service.record('a'.repeat(64), third), (e) => {
+            assert.equal(e.getStatus(), 409);
+            assert.deepEqual(e.getResponse(), expected);
+            return true;
+        });
+    const missing = { code: 'LEVEL_LOCKED', stage: 1, nextLevel: campaign[0] };
+    await reject(missing);
+    lock = undefined;
+    await reject({ code: 'START_MISMATCH' });
+    lock = third;
+    prior = { body: JSON.stringify({ ...third, durationMs: 1 }) };
+    await reject({ code: 'RECEIPT_MISMATCH' });
+    const p = { pending: [third] },
+        calls = [];
+    let cleared = 0;
+    const net = new Network('mock', async (_, row, timeout, token, conflict) => {
+        calls.push(row.level);
+        if (row.level !== campaign[cleared]) {
+            conflict({ ...missing, nextLevel: campaign[cleared], stage: cleared + 1 });
+            return 409;
+        }
+        cleared++;
+        return 200;
+    });
+    const tick = () => net.tick(p, () => net.wake(), 100);
+    await tick();
+    assert.match(net.label, /第1关/);
+    await tick();
+    assert.equal(calls.length, 1);
+    for (const i of [0, 1]) {
+        p.pending.push(win(i));
+        net.wake();
+        await tick();
+        await tick();
+    }
+    assert.deepEqual(
+        calls,
+        [2, 0, 2, 1, 2].map((i) => campaign[i]),
+    );
+    assert.deepEqual(p.pending, []);
+    assert.equal(net.label, '');
+});

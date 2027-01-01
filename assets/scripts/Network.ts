@@ -81,12 +81,20 @@ export function settlementPayload(row?: Receipt) {
     const { id, version, level, result, waves, durationMs } = row;
     return { id, version, level, result, waves, durationMs };
 }
-export function request(base: string, row?: Receipt, timeout = 5000, token = '') {
+export function request(
+    base: string,
+    row?: Receipt,
+    timeout = 5000,
+    token = '',
+    conflict?: (data: any) => void,
+) {
     return new Promise<number>((resolve) => {
         const url = base + (row ? '/v1/settlements' : '/health'),
             method = row ? 'POST' : 'GET';
-        const finish = (status: number, data: any) =>
+        const finish = (status: number, data: any) => {
+            if (status === 409) conflict?.(data);
             resolve(status === 200 && (row ? data?.id !== row.id : data?.ok !== true) ? 502 : status);
+        };
         if (typeof wx !== 'undefined') {
             wx.request({
                 url,
@@ -201,6 +209,8 @@ export class Network {
     changed?: () => void;
     label = '';
     private online = true;
+    private retryLockedAt = 0;
+    private requiredLevel?: string;
     private busy = false;
     private due = 0;
     private failures = 0;
@@ -210,6 +220,7 @@ export class Network {
         private send = request,
     ) {}
     connect(connected: boolean) {
+        this.requiredLevel = undefined;
         this.online = connected;
         this.failures = 0;
         this.due = 0;
@@ -241,10 +252,29 @@ export class Network {
     }
     async tick(p: Progress, save: () => void, now = Date.now()) {
         if (!this.base || !this.online || this.busy || this.stopped || now < this.due) return;
+        if (this.requiredLevel) {
+            // Keep the blocked receipt until its prerequisites have been acknowledged.
+            const queue = p.pending;
+            const i =
+                queue?.findIndex(
+                    (r) => r.version !== undefined && r.level === this.requiredLevel && r.result === 'win',
+                ) ?? -1;
+            if (!queue || i < 0) {
+                if (now < this.retryLockedAt) {
+                    this.due = this.retryLockedAt;
+                    return;
+                }
+            } else queue.unshift(...queue.splice(i, 1));
+            this.requiredLevel = undefined;
+        }
         this.busy = true;
+        let detail: any;
+        const conflict = (data: any) => {
+            detail = data;
+        };
         const row = this.failures >= 3 ? undefined : p.pending?.[0];
         const account = this.account;
-        let status = await this.send(this.base, row, 5000, account?.token).catch(() => 0);
+        let status = await this.send(this.base, row, 5000, account?.token, conflict).catch(() => 0);
         if (status === 401 && account && !this.stopped) {
             const fresh = await login(this.base);
             if (this.stopped || account !== this.account) {
@@ -259,7 +289,7 @@ export class Network {
             status = 503;
             if (fresh) {
                 account.token = fresh.token;
-                status = await this.send(this.base, row, 5000, fresh.token).catch(() => 0);
+                status = await this.send(this.base, row, 5000, fresh.token, conflict).catch(() => 0);
                 if (status === 401) status = 503;
             }
         }
@@ -275,10 +305,29 @@ export class Network {
             this.due = p.pending?.length ? 0 : now + 30000;
         } else {
             console.warn('[NET-01]', row ? 'settlement' : 'health', status);
+            if (
+                row &&
+                status === 409 &&
+                detail?.code === 'LEVEL_LOCKED' &&
+                typeof detail.nextLevel === 'string' &&
+                detail.nextLevel &&
+                detail.nextLevel !== row.level &&
+                Number.isSafeInteger(detail.stage)
+            ) {
+                this.requiredLevel = detail.nextLevel;
+                this.label = '结算待同步 · 请先通关第' + detail.stage + '关';
+                this.failures = 0;
+                this.due = this.retryLockedAt = now + 30000;
+                return;
+            }
             const permanent = status >= 400 && status < 500 && status !== 429 && status !== 408;
             this.failures++;
             this.label = permanent
-                ? '结算被拒 · 请检查服务'
+                ? status === 409 && detail?.code === 'START_MISMATCH'
+                    ? '开局记录不匹配'
+                    : status === 409 && detail?.code === 'RECEIPT_MISMATCH'
+                      ? '对局已结算 · 数据不一致'
+                      : '结算被拒 · HTTP ' + status
                 : status
                   ? '服务暂不可用 · 稍后重连'
                   : '连接超时或断开 · 稍后重连';

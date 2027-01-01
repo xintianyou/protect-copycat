@@ -2,6 +2,17 @@
 
 **下一项 · [WX-01 微信开发者工具验收](RELEASE-TODO.md#wx)**　ADMIN-02 待同一微信包真机复验。　用户确认第 7～10 关样章、五章 30 关验收、联网、微信登录、云存档及音乐音效均已完成。用户确认 UX-03 四项试玩通过，微信真机体验正常。BAL-01 和 BAL-01.1 暂缓，等大规模真人试玩后再评估。AD-01 暂缓，首发不接广告。
 
+**ECO-03 结算冲突排查**　先更新服务端，再更新微信包。旧服务的 409 空对象无法区分原因。新版 START_MISMATCH 表示开局记录与账号、关卡或版本不匹配，RECEIPT_MISMATCH 表示同一局已有不同结算。LEVEL_LOCKED 返回待通关的 stage 和 nextLevel，按提示补关，客户端优先同步对应胜局，再重试原回执。保留本地缓存，旧档迁移见 ECO-06。可用以下只读查询核对开局、当前进度、回执和流水，参数为对局 ID。
+
+```sql
+SELECT b.version, b.level, COALESCE(p.cleared,0) AS cleared, r.body, l.delta
+FROM battle_versions b
+LEFT JOIN battle_progress p ON p.player=b.player
+LEFT JOIN player_receipts r ON r.player=b.player AND r.id=b.id
+LEFT JOIN silver_ledger l ON l.player=b.player AND l.business_id=CONCAT('battle:',b.id)
+WHERE b.id=?;
+```
+
 [动态关卡改造清单](RELEASE-TODO-2.md) · MAP-01～07 待开发，涵盖后台制图、远程发布、开局加载与同包验收。
 
 **ADMIN-05 发布前模拟**　用 edit 权限在后台填已保存的草稿编号，点「导出模拟配置」。服务端在同一事务内检查版本、校验草稿并导出线上配置、草稿和地图。线上版本变化后请重新导出。将下载文件放到项目根目录，运行 `npm run compare:release -- simulation-1.json report.json`，按实际编号替换文件名，输出须为新文件。可用 `npm run compare:release -- tests/fixtures/admin05-report.json replay.json` 复跑[示例](tests/fixtures/admin05-report.json)，请保留对应版本的战斗代码。
@@ -29,6 +40,8 @@
 **ECO-01 经济配置**　沿用 CFG 的完整版本发布与回滚。关卡用 `stages[].firstRewards` 和 `repeatRewards`，聚宝阁每级重玩加成用 `village.treasury.perLevel`。任务与活动用 `quests[].silver` 和 `challenge.silver`。招募与培养共用 `trainingCosts`，建筑与专精分别用 `village` 下各建筑的 `costs` 和 `shockMastery.costs`。
 
 试炼每逢第 5 波的倍数发 `tuning["endless.milestoneSilver"]`，每逢第 10 波的倍数再加 `tuning["endless.bossSilver"]`。两项均为 1～999999 的整数，省略时各为 5 两。仅按本局配置计算超过旧纪录的部分。例如两项设为 7 和 11，从第 5 波提高到第 15 波，新增 18 + 7 = 25 两。[版本与收支测试](tests/config.test.cjs)
+
+**ADMIN-08 自定义密码**　在支持 Bash 的服务器 server 目录执行 `node admin-account.cjs admin --custom`，隐藏输入两遍密码（15～256 位）。脚本仅输出配置。已有 admin 时只替换对应对象中的 salt 和 hash，保留权限及其他账号。首次创建默认只读。先确认服务端支持密码登录并已部署 ADMIN-07，再更新 .env 并重启 PM2。
 
 **ADMIN-07 启动保护**　管理员配置无效时整组账号停用，日志提示 Invalid ADMIN_ACCOUNTS。检查 server/.env 中的 JSON、重复账号及 PM2 环境变量，修正后重启。旧版若因配置无法启动，先注释新增的 ADMIN_ACCOUNTS 行并重启，确认 /health 恢复。
 
